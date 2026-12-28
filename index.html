@@ -210,21 +210,88 @@ body.focus .wrap{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 body.focus .card{border:0;padding:8px 0;min-height:calc(100vh - 100px);min-height:calc(100dvh - 100px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 body.focus .grades,body.focus #b-reveal{margin-top:auto}
 body.focus .card.done{justify-content:center}
+
+/* Finitions */
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.02rem}
+.btn[hidden]{display:none}
+header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;min-height:44px}
+h1{font-size:1.35rem}
+.gear{width:44px;height:44px;border:0;background:none;color:var(--muted);border-radius:12px;display:grid;place-items:center;cursor:pointer;padding:0}
+.gear svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.gear[aria-selected="true"]{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.counts{grid-column:1 / -1}
+body[data-page="words"] .counts{display:none}
+nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{font-size:.72rem;min-height:52px}
+.link{min-height:44px}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:22px;padding:22px 18px 22px;display:flex;flex-direction:column;gap:6px}
+.hero h2{margin:0;font-size:1.65rem;font-weight:800;line-height:1.15}
+.hero p{margin:0 0 10px;font-weight:600;opacity:.95}
+.hero .restore{color:inherit;font-weight:800;margin:-8px 0 4px}
+.hero .btn.xpress{background:var(--bg);color:var(--good);box-shadow:0 4px 0 rgba(0,0,0,.18);font-size:1.15rem;min-height:56px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border:2px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;display:flex;flex-direction:column;line-height:1.2}
+.stats b{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums} .stats small{font-size:.9rem;color:var(--muted)}
+.stats span{font-size:.75rem;color:var(--muted);font-weight:700}
+.section{margin:8px 0 -6px;font-size:1.15rem;font-weight:800}
+.menus{border:2px solid var(--line);border-radius:18px;overflow:hidden}
+.menu{font:inherit;color:var(--ink);background:var(--bg);border:0;border-top:2px solid var(--line);width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 14px;min-height:62px;cursor:pointer}
+.menu:first-child{border-top:0} .menu:active{background:var(--chip)} .menu[disabled]{opacity:.45}
+.menu span{display:flex;flex-direction:column;line-height:1.3} .menu b{font-weight:800} .menu small{color:var(--muted);font-size:.84rem} .menu svg{color:var(--muted)}
+.speak{width:52px;height:52px;border:0;border-radius:16px;background:var(--blue);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--blue) 70%,#000);display:grid;place-items:center}
+.speak:active{transform:translateY(3px);box-shadow:none}
+.meta span:first-child{font-size:1.2rem;font-weight:800;text-transform:none;letter-spacing:0;color:var(--ink);line-height:1.25}
+.lbar{min-height:44px} .lbar .link{font-size:1.4rem;width:44px;flex:none}
+.lbar .track{height:18px}
+.track i{box-shadow:inset 0 5px 0 -1px rgba(255,255,255,.28);background:var(--accent)}
+.flash .ico.big-ico{width:150px;height:150px}
+body.focus .prompt{text-align:center;align-items:center;font-size:2.2rem;min-height:5em}
+body.focus .prompt.sentence{font-size:1.5rem;min-height:3em}
+body.focus .row .prompt{flex:1}
+body.focus input#typed{text-align:center;font-size:1.1rem;min-height:52px}
+body.focus .hint{display:none}
+body.focus .grades{position:sticky;bottom:0;background:var(--bg);padding-block:8px calc(4px + env(safe-area-inset-bottom,0px));z-index:5}
+body.focus .flash{margin-block:auto}
+.answer{border:0;background:var(--chip);border-radius:18px;padding:14px 16px;margin-inline:0}
+.answer:has(.verdict.ok){background:color-mix(in srgb,#58cc02 16%,var(--bg))}
+.answer:has(.verdict.close){background:color-mix(in srgb,#ffc800 20%,var(--bg))}
+.answer:has(.verdict.no){background:color-mix(in srgb,#ff4b4b 14%,var(--bg))}
+.verdict{font-size:1.15rem;font-weight:800}
+.answer .main{font-weight:800;font-size:1.6rem}
+.tile{border-radius:14px;min-height:48px;background:var(--bg);font-weight:600;padding:8px 14px}
+.built{border:0;border-block:2px solid var(--line);border-radius:0;min-height:124px;padding:12px 0}
+.built .tile{border-color:var(--line)}
+.card.done{border:0;padding-block:28px;gap:14px}
+.card.done::before{content:"";width:96px;height:96px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/56px no-repeat;box-shadow:0 6px 0 var(--shade)}
+.card.done .big{font-size:3.4rem;color:var(--accent);font-weight:800}
+.card.done .btn{align-self:stretch}
+.done h2{font-size:1.7rem;font-weight:800}
+.field label{font-size:1rem;font-weight:800}
+@media (prefers-reduced-motion:no-preference){
+  #v-review.enter>*:not(.lbar){animation:in .22s ease-out}
+  @keyframes in{from{opacity:0;transform:translateX(18px)}}
+  .card.done::before{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.3)}}
+}
+#v-review{display:flex;flex-direction:column;gap:14px}
+#v-review[hidden]{display:none}
 </style>
 
 <div class="wrap">
   <header>
     <h1>Serbe <span>en poche</span></h1>
+    <button class="gear" data-view="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <div class="counts" id="counts"></div>
   </header>
-  <button class="btn xpress" id="b-express">Réviser maintenant</button>
   <nav role="tablist">
-    <button role="tab" data-view="words" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Mots</button>
+    <button role="tab" data-view="words" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
     <button role="tab" data-view="themes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Thèmes</button>
     <button role="tab" data-view="verbs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Verbes</button>
     <button role="tab" data-view="sentences" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg>Phrases</button>
-    <button role="tab" data-view="method" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Méthode</button>
-    <button role="tab" data-view="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>Réglages</button>
+    <button role="tab" data-view="method" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Règles</button>
   </nav>
 
   <section id="v-review"></section>
@@ -341,6 +408,7 @@ body.focus .card.done{justify-content:center}
       <div class="field">
         <label for="s-import">Restaurer une progression</label>
         <p class="note">Remplace la progression actuelle, sur tous tes appareils.</p>
+        <button class="btn" id="b-paste">Coller ma sauvegarde</button>
         <label class="btn ghost filebtn" for="s-file">Choisir un fichier de sauvegarde</label>
         <input type="file" id="s-file" accept=".json,.txt,application/json,text/plain" hidden>
         <textarea id="s-import" placeholder="Ou colle ici le texte sauvegardé"></textarea>
@@ -1086,7 +1154,7 @@ function shown(text){ return S.settings.script === 'cyr' ? toCyr(text) : text; }
 function srBlock(text){
   return `<span>${esc(shown(text))}</span>${S.settings.script === 'both' ? `<span class="cyr">${esc(toCyr(text))}</span>` : ''}`;
 }
-function speakBtn(){ return voice ? `<button class="speak" id="b-speak" aria-label="Écouter en serbe">🔊</button>` : ''; }
+function speakBtn(){ return voice ? `<button class="speak" id="b-speak" aria-label="Écouter en serbe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>` : ''; }
 function practice(it){ return !!it && it.due > today(); }
 function gradesHtml(it){
   const pr = practice(it);
@@ -1097,7 +1165,7 @@ function gradesHtml(it){
 let mode = 'words', queue = [], cur = null, revealed = false, typed = '', typedForms = [], tiles = [], built = [];
 const extra = { words: 0, verbs: 0, sentences: 0 };
 function buildQueue(){ queue = [...dueKeys(mode), ...newKeys(mode, newLeft(mode) + extra[mode])]; }
-function next(){ cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); renderReview(); }
+function next(){ const rv = $('#v-review'); rv.classList.remove('enter'); void rv.offsetWidth; rv.classList.add('enter'); cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); renderReview(); }
 function answer(g){ if (express && g === 0) express.missed.add(cur); grade(cur, g); queue.shift(); if (g === 0) queue.splice(Math.min(3, queue.length), 0, cur); next(); }
 
 /* Levels (paliers): one per word category, unlocked when every word of the previous one is known in every active direction. */
@@ -2075,23 +2143,16 @@ function startLesson(cat){
 }
 function quitLesson(){ lesson = null; queue = []; cur = null; renderReview(); }
 function renderPath(v){
-  const due = dueKeys('words').length;
   const curI = LEVELS.findIndex((c, i) => isOpen(i) && !isDone(c));
-  let html = '';
-  { const K = knownSets(), lw = BANK.filter(w => w.t === 'n' && !S.sorted[w.sr]).length, lv = BANK.filter(w => w.t === 'v' && !S.sorted[w.sr]).length;
-    html += `<div class="card">
-      <div class="pathhead"><h2>Mon vocabulaire</h2><button class="link" id="b-known">Voir ma liste</button></div>
-      <div class="row" style="gap:20px;flex-wrap:wrap"><div><div class="big">${K.words.size}</div><span class="note">mots connus</span></div><div><div class="big">${K.verbs.size}</div><span class="note">verbes connus</span></div></div>
-      <p class="note" style="margin:0">Trie la banque de ${BANK.length} mots : ceux que tu connais vont dans ta liste, les autres reviennent chaque jour jusqu'à ce que tu les saches.</p>
-      <div class="grades" style="grid-template-columns:1fr 1fr">
-        <button id="b-sort-n" data-g="2" ${lw ? '' : 'disabled'}>Trier des mots<small>${lw} restants</small></button>
-        <button id="b-sort-v" data-g="2" ${lv ? '' : 'disabled'}>Trier des verbes<small>${lv} restants</small></button>
-      </div>
-      <button class="btn ghost" id="b-compose">✍️ Faire des phrases avec mes mots</button>
-      <button class="link" id="b-test">${S.lastTest ? `Refaire le test rapide (dernier : ≈ ${S.lastTest.est.toLocaleString('fr-FR')} mots)` : 'Test rapide : estimer combien de mots je connais'}</button>
-    </div>`; }
-  const fresh = mineNew().length;
-  if (due || fresh) html += `<div class="card"><div class="row" style="justify-content:space-between;gap:12px"><div><b>${due + fresh} carte${due + fresh > 1 ? 's' : ''} aujourd'hui</b><div class="note">${due} à revoir${fresh ? ` · ${fresh} de tes mots à apprendre` : ''}</div></div><button class="btn" id="b-due" style="width:auto">Réviser</button></div></div>`;
+  const K = knownSets(), lw = BANK.filter(w => w.t === 'n' && !S.sorted[w.sr]).length, lv = BANK.filter(w => w.t === 'v' && !S.sorted[w.sr]).length;
+  const n = expressDue().length, seen = Object.keys(S.items).length;
+  let html = `<div class="hero">
+      <h2>${n ? n + ' carte' + (n > 1 ? 's' : '') + ' à revoir' : seen ? 'Tu es à jour' : 'On commence ?'}</h2>
+      <p>${n ? 'Fais-les maintenant, avant de les oublier.' : seen ? 'Apprends quelques nouveautés ou entraîne-toi.' : 'Une première série de 20 cartes, à ton rythme.'}</p>
+      ${!seen && !window.claude ? '<button class="link restore" id="b-has">J’ai déjà une sauvegarde</button>' : ''}
+      <button class="btn xpress" id="b-express"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>${n ? 'Réviser' : seen ? 'Continuer' : 'Commencer'}</button>
+    </div>
+    <div class="stats"><div><b>${K.words.size}</b><span>mots connus</span></div><div><b>${K.verbs.size}</b><span>verbes connus</span></div><div><b>${LEVELS.filter(isDone).length}<small>/${LEVELS.length}</small></b><span>paliers</span></div></div>`;
   html += `<div class="card"><div class="pathhead"><h2>Ton parcours</h2><span class="note">${LEVELS.filter(isDone).length}/${LEVELS.length} paliers</span></div><div class="path">`;
   LEVELS.forEach((cat, i) => {
     const st = levelStat(cat), open = isOpen(i), done = st.known === st.total;
@@ -2106,9 +2167,18 @@ function renderPath(v){
       html += `<div class="tip" style="text-align:center;display:flex;flex-direction:column;gap:8px">Pour débloquer « ${esc(cat)} », connais tous les mots de « ${esc(prev)} » (${ps.known}/${ps.total}).<button class="btn ghost" id="b-force">Ouvrir quand même</button></div>`;
     }
   });
-  html += `</div></div><button class="link" id="b-list">Voir tous les mots</button>`;
+  const row = (id, title, sub, off) => `<button class="menu" id="${id}" ${off ? 'disabled' : ''}><span><b>${title}</b><small>${sub}</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`;
+  html += `</div></div><h2 class="section">Aller plus loin</h2><div class="menus">
+    ${row('b-compose', 'Faire des phrases', 'Avec les mots que tu connais')}
+    ${row('b-sort-n', 'Trier des mots', lw + ' à trier : connus ou à apprendre', !lw)}
+    ${row('b-sort-v', 'Trier des verbes', lv + ' à trier', !lv)}
+    ${row('b-known', 'Ma liste', 'Tous les mots et verbes que je connais')}
+    ${row('b-test', 'Test rapide', S.lastTest ? 'Dernier résultat : ≈ ' + S.lastTest.est.toLocaleString('fr-FR') + ' mots' : 'Combien de mots je connais ?')}
+    ${row('b-list', 'Dictionnaire', 'Chercher dans tous les mots')}
+  </div>`;
   v.innerHTML = html;
-  $('#b-due')?.addEventListener('click', () => startLesson('__due__'));
+  $('#b-express').addEventListener('click', startExpress);
+  $('#b-has')?.addEventListener('click', () => { show('settings'); $('#b-paste').scrollIntoView({ block: 'center' }); });
   $('#b-test').addEventListener('click', startTest);
   $('#b-compose').addEventListener('click', startCompose);
   $('#b-sort-n').addEventListener('click', () => startSort('n'));
@@ -2327,7 +2397,6 @@ function renderFree(v, tabs, back, bind){
 }
 
 function renderCounts(){
-  renderExpressButton();
   if (mode === 'themes'){ const known = Object.keys(TH_BY).filter(id => isKnown(id + '::fs')).length; $('#counts').innerHTML = `<b>${dueKeys('themes').length}</b> à revoir · ${known}/${Object.keys(TH_BY).length} mots sus`; return; }
   if (mode === 'words'){ const due = dueKeys('words').length; $('#counts').innerHTML = `<b>${LEVELS.filter(isDone).length}</b>/${LEVELS.length} paliers · <b>${due}</b> à revoir`; return; }
   const due = dueKeys(mode).length, nw = newKeys(mode, newLeft(mode) + extra[mode]).length;
@@ -2340,6 +2409,7 @@ function renderCounts(){
 function renderReview(){
   renderCounts();
   const v = $('#v-review');
+  document.body.classList.toggle('focus', !!(express || (mode === 'words' && lesson && cur && !compose) || (mode === 'themes' && session && cur)));
   if (express) return renderExpress(v);
   if (compose) return renderCompose(v);
   if (mode === 'themes') return renderThemes(v);
@@ -2360,7 +2430,7 @@ function renderReview(){
     </div>`;
     $('#b-more')?.addEventListener('click', () => { extra[mode] += mode === 'words' ? 10 : mode === 'verbs' ? 2 : 5; buildQueue(); next(); });
     $('#b-list').addEventListener('click', openList);
-    if (mode === 'sentences'){ v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px">✍️ Faire des phrases avec mes mots</button>`); $('#b-compose2').addEventListener('click', startCompose); }
+    if (mode === 'sentences'){ v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`); $('#b-compose2').addEventListener('click', startCompose); }
     return;
   }
   const m = modeOf(cur);
@@ -2370,7 +2440,7 @@ function renderReview(){
   $('#b-speak')?.addEventListener('click', () => speak(m === 'words' ? cur.split('::')[0] : m === 'verbs' ? VERB_BY[cur.slice(2)].exSr : cur.slice(2)));
   v.querySelectorAll('.grades button').forEach(b => b.addEventListener('click', () => answer(+b.dataset.g)));
   $('#b-list')?.addEventListener('click', openList);
-  if (mode === 'sentences') v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px">✍️ Faire des phrases avec mes mots</button>`), $('#b-compose2').addEventListener('click', startCompose);
+  if (mode === 'sentences') v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`), $('#b-compose2').addEventListener('click', startCompose);
   if (mode === 'words' && lesson){
     const pct = lessonTotal ? Math.round((lessonTotal - queue.length) / lessonTotal * 100) : 0;
     v.insertAdjacentHTML('afterbegin', `<div class="lbar" style="margin-bottom:12px"><button class="link" id="b-quit" aria-label="Quitter la leçon">✕</button><div class="track"><i style="width:${pct}%"></i></div><span class="lname">${lesson === '__due__' ? 'Révisions' : esc(lesson)}</span></div>`);
@@ -2609,11 +2679,6 @@ function renderExpress(v){
   v.insertAdjacentHTML('afterbegin', `<div class="lbar" style="margin-bottom:12px"><button class="link" id="b-xquit" aria-label="Arrêter la révision">✕</button><div class="track"><i style="width:${E.total ? Math.round(done / E.total * 100) : 0}%"></i></div><span class="lname">${done}/${E.total}${E.training ? ' · entraînement' : ''}</span></div>`);
   $('#b-xquit').addEventListener('click', stopExpress);
 }
-function renderExpressButton(){
-  const n = expressDue().length;
-  $('#b-express').textContent = n ? '⚡ Réviser maintenant · ' + n + ' à revoir' : '⚡ Réviser maintenant';
-}
-
 /* List view (per mode) */
 function openList(){ $('#v-review').hidden = true; $('#v-list').hidden = false; $('#search').value = ''; renderList(); }
 function statusPill(keys){
@@ -2660,7 +2725,8 @@ function applyTheme(){ const t = S.settings.theme; if (t) document.documentEleme
 const VIEWS = ['words', 'themes', 'verbs', 'sentences', 'method', 'settings'];
 function show(view){
   compose = null;
-  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
+  document.body.classList.remove('focus'); document.body.dataset.page = view;
   const study = ['words', 'themes', 'verbs', 'sentences'].includes(view);
   $('#v-review').hidden = !study; $('#v-list').hidden = true;
   $('#v-method').hidden = view !== 'method'; $('#v-settings').hidden = view !== 'settings';
@@ -2668,9 +2734,8 @@ function show(view){
   if (view === 'settings') renderSettings();
   if (study){ mode = view; if (view === 'words' || view === 'themes'){ lesson = null; theme = null; session = false; queue = []; cur = null; renderReview(); } else { buildQueue(); next(); } }
 }
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
 $('#b-back').addEventListener('click', () => show(mode));
-$('#b-express').addEventListener('click', startExpress);
 $('#search').addEventListener('input', renderList);
 const num = (id, key, max) => $(id).addEventListener('change', e => { S.settings[key] = Math.max(0, Math.min(max, parseInt(e.target.value, 10) || 0)); save(); });
 num('#s-new', 'newPerDay', 100); num('#s-newv', 'newVerbs', 20); num('#s-news', 'newSents', 40);
@@ -2700,6 +2765,10 @@ function importText(txt){
   } catch (e) { msg.textContent = 'Ce n’est pas une sauvegarde valide. Prends le fichier ou le texte en entier, depuis « Sauvegarde de secours ».'; }
 }
 $('#b-import').addEventListener('click', () => importText($('#s-import').value));
+$('#b-paste').addEventListener('click', async () => {
+  try { const t = await navigator.clipboard.readText(); if (!t) throw 0; importText(t); }
+  catch (e) { $('#import-msg').textContent = 'Je n’ai pas pu lire le presse-papiers. Colle le texte dans la case ci-dessous.'; $('#s-import').focus(); }
+});
 $('#s-file').addEventListener('change', e => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
   f.text().then(importText, () => { $('#import-msg').textContent = 'Impossible de lire ce fichier.'; });
@@ -2715,6 +2784,11 @@ $('#b-dl').addEventListener('click', async () => {
     return;
   }
   try {
+    const f = new File([data], filename, { type: 'application/json' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })){
+      try { await navigator.share({ files: [f] }); msg.textContent = 'Fichier prêt : ' + filename; } catch (e) { msg.textContent = 'Partage annulé.'; }
+      return;
+    }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     msg.textContent = 'Fichier enregistré : ' + filename;
@@ -2738,7 +2812,7 @@ function renderSync(){
   const el = $('#sync-msg'); if (!el) return;
   const s = SYNC.state, warn = localOk ? '' : ' Attention : ce navigateur refuse de garder les données, ne ferme pas la page avant d’avoir du réseau.';
   const txt = {
-    local: 'Progression gardée sur cet appareil seulement. La sauvegarde en ligne marche quand l’appli est ouverte depuis Claude (connecté).',
+    local: window.claude ? 'Progression gardée sur cet appareil seulement. Connecte-toi à Claude pour la sauvegarder en ligne.' : 'Enregistrée sur ce téléphone à chaque réponse. Télécharge un fichier de temps en temps pour avoir une copie.',
     loading: 'Connexion à ta sauvegarde en ligne…',
     ok: 'Sauvegardé sur ton compte Claude' + (SYNC.at ? ' à ' + hhmm(SYNC.at) : '') + '. Tu retrouves ta progression sur tous tes appareils.',
     wait: 'Hors ligne : ta progression est gardée sur cet appareil et partira sur ton compte dès que le réseau revient.',
@@ -2827,6 +2901,6 @@ applyTheme();
 show('words');
 </script>
 
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist();</script>
+<script>if ('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !document.body.classList.contains('focus')) location.reload(); }); navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); })); } if (navigator.storage && navigator.storage.persist) navigator.storage.persist();</script>
 </body>
 </html>
