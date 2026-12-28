@@ -2565,12 +2565,38 @@ function renderHub(v){
   $('#b-compose2')?.addEventListener('click', startCompose);
   $('#b-list').addEventListener('click', openList);
 }
+/* Reprise : on note où tu en es (écran, série en cours) pour y revenir après avoir fermé l'appli. */
+const SPOT = 'serbe-en-poche-spot';
+var booted = false;
+function saveSpot(){
+  if (!booted) return;
+  const view = document.body.dataset.page || 'words';
+  const spot = { at: Date.now(), view, queue, lesson, lessonTotal, session, theme: theme ? theme.id : null, compose: compose && compose.kind === 'trad' ? compose : null,
+    express: express ? { ...express, missed: [...express.missed] } : null };
+  try { localStorage.setItem(SPOT, JSON.stringify(spot)); } catch (e) {}
+}
+function readSpot(){ try { const x = JSON.parse(localStorage.getItem(SPOT)); return x && Date.now() - x.at < 86400000 ? x : null; } catch (e) { return null; } }
+function restoreSpot(x){
+  if (!x) return;
+  try {
+    const q = (x.queue || []).filter(k => active(k));
+    if (x.view !== 'words') show(x.view);
+    if (x.express && q.length){
+      express = { ...x.express, missed: new Set(x.express.missed) }; queue = q; document.body.classList.add('focus');
+      document.querySelectorAll('section[id^="v-"]').forEach(e => e.hidden = e.id !== 'v-review'); $('#counts').hidden = true; next();
+    }
+    else if (x.compose && x.compose.step !== 'home'){ compose = x.compose; renderReview(); }
+    else if (x.view === 'words' && x.lesson && !['__test__', '__sort__'].includes(x.lesson) && q.length){ lesson = x.lesson; lessonTotal = x.lessonTotal; queue = q; next(); }
+    else if (x.view === 'themes' && x.theme){ theme = THEMES.find(t => t.id === x.theme) || null; if (theme && x.session && q.length){ session = true; lessonTotal = x.lessonTotal; queue = q; next(); } else renderReview(); }
+  } catch (e) { express = null; compose = null; lesson = null; show('words'); }
+}
 function sentExtras(v){
   const n = dueKeys('gram').length;
   v.insertAdjacentHTML('afterbegin', `<div class="note">Phrases : niveau ${sentLevel()} sur 6. Réussis 70 % d’un niveau pour ouvrir le suivant.</div><button class="btn" id="b-gram">Grammaire à trous${n ? ' · ' + n + ' à revoir' : ''}</button><button class="btn ghost" id="b-compose2">Faire des phrases avec mes mots</button>`);
   $('#b-gram').addEventListener('click', () => startExpress('gram')); $('#b-compose2').addEventListener('click', startCompose);
 }
 function renderReview(){
+  saveSpot();
   renderCounts();
   const v = $('#v-review');
   /* Écrans d'exercice : page bloquée, sans défilement. */
@@ -2977,6 +3003,7 @@ function show(view){
   compose = null;
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === view));
   document.body.classList.remove('focus'); document.body.dataset.page = view;
+  setTimeout(saveSpot, 0);
   const study = ['words', 'themes', 'verbs', 'sentences'].includes(view);
   $('#v-review').hidden = !study; $('#v-list').hidden = true;
   $('#v-method').hidden = view !== 'method'; $('#v-stats').hidden = view !== 'stats'; if (view === 'stats') renderStats(); $('#v-settings').hidden = view !== 'settings';
@@ -3151,7 +3178,10 @@ $('#b-sync').addEventListener('click', () => { if (SYNC.ready) push(); else setS
 })();
 
 applyTheme();
+const spot = readSpot();
 show('words');
+restoreSpot(spot);
+booted = true; saveSpot();
 </script>
 
 <script>if ('serviceWorker' in navigator){ const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !document.body.classList.contains('focus')) location.reload(); }); navigator.serviceWorker.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); })); } if (navigator.storage && navigator.storage.persist) navigator.storage.persist();</script>
