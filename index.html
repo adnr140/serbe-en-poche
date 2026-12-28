@@ -278,6 +278,36 @@ body.focus .flash{margin-block:auto}
 }
 #v-review{display:flex;flex-direction:column;gap:14px}
 #v-review[hidden]{display:none}
+
+nav{grid-template-columns:repeat(6,minmax(0,1fr))} nav button{font-size:.68rem}
+#v-stats{display:flex;flex-direction:column;gap:14px} #v-stats[hidden]{display:none}
+.skill{display:flex;flex-direction:column;gap:6px} .skill small{color:var(--muted)} .skill .track{flex:none;height:14px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:134px} .bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-size:.75rem;color:var(--muted);font-weight:700}
+.bars i{display:block;width:100%;min-height:4px;border-radius:8px;background:var(--accent)}
+.gap{display:inline-block;width:4.5em;border-bottom:3px solid var(--blue);margin:0 4px;vertical-align:baseline}
+.gapv{color:var(--blue)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.grades button.rec{background:color-mix(in srgb,currentColor 14%,var(--bg))}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:50;background:#3c3c3c;color:#fff;border-radius:14px;padding:12px 14px;font-size:.92rem;line-height:1.4}
+#toast[hidden]{display:none}
+
+/* Exercices : rien ne bouge. Seul un contenu trop grand (tableau de conjugaison) défile à l'intérieur de la carte. */
+html,body{overscroll-behavior:none}
+body.focus{position:fixed;inset:0;overflow:hidden}
+body.focus .wrap{height:100%;overflow:hidden;gap:8px;padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+body.focus #v-review{flex:1;min-height:0;gap:6px}
+body.focus #v-review>.lbar{flex:none;margin-bottom:0!important}
+body.focus #v-review>.card{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0;gap:10px}
+body.focus #v-review>.card>*{flex-shrink:0}
+body.focus .prompt{min-height:3.4em}
+body.focus .prompt.sentence{min-height:2.4em}
+body.focus .grades{padding-block:6px 4px}
+body.focus .conj{gap:4px 10px} body.focus .conj input{padding:6px 12px;min-height:40px} body.focus .conj .res{min-height:32px;padding:0}
+body.focus .conj ~ .hint{display:none}
+body.focus .card:has(.conj) .prompt{min-height:0;font-size:1.6rem} body.focus .card:has(.conj) .prompt .ico{display:none}
+body.focus .flash .ico.big-ico{width:min(150px,18vh);height:min(150px,18vh)}
+body.focus .built{min-height:96px}
+body.focus .card.done{justify-content:center}
 </style>
 
 <div class="wrap">
@@ -291,10 +321,13 @@ body.focus .flash{margin-block:auto}
     <button role="tab" data-view="themes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Thèmes</button>
     <button role="tab" data-view="verbs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Verbes</button>
     <button role="tab" data-view="sentences" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg>Phrases</button>
+    <button role="tab" data-view="stats" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-11"/></svg>Stats</button>
     <button role="tab" data-view="method" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Règles</button>
   </nav>
 
   <section id="v-review"></section>
+
+  <section id="v-stats" hidden></section>
 
   <section id="v-list" hidden>
     <div class="card">
@@ -360,6 +393,10 @@ body.focus .flash{margin-block:auto}
           <option value="sf">Serbe → français seulement</option>
           <option value="fs">Français → serbe seulement</option>
         </select>
+      </div>
+      <div class="field">
+        <label for="s-audio">Lire la réponse à voix haute</label>
+        <select id="s-audio"><option value="1">Oui</option><option value="0">Non</option></select>
       </div>
       <div class="field">
         <label for="s-script">Alphabet</label>
@@ -695,6 +732,18 @@ const VERB_BY = Object.fromEntries(VERBS.map(v => [v.inf, v]));
 
 /* Sentences: thème|français|serbe|autres ordres corrects (séparés par ;)|explication */
 const SENTS_RAW = `
+Premiers pas|C'est ma mère.|To je moja mama.||To je = c'est. moja parce que mama est féminin.
+Premiers pas|J'ai faim.|Gladan sam.|Gladna sam.|« J'ai faim » se dit « affamé je suis ». Au féminin : gladna.
+Premiers pas|Je suis ici.|Ovde sam.|Ja sam ovde.|
+Premiers pas|Où est maman ?|Gde je mama?||
+Premiers pas|La maison est grande.|Kuća je velika.||velika s'accorde avec kuća (féminin).
+Premiers pas|Le café est chaud.|Kafa je vruća.||
+Premiers pas|Je veux de l'eau.|Hoću vodu.||voda → vodu : ce qu'on veut change de terminaison.
+Premiers pas|Tu es là ?|Jesi li tu?|Da li si tu?|
+Premiers pas|Mon papa travaille.|Moj tata radi.||
+Premiers pas|Nous mangeons maintenant.|Sada jedemo.|Jedemo sada.|
+Premiers pas|Viens ici.|Dođi ovamo.||
+Premiers pas|Je t'appelle demain.|Zovem te sutra.|Sutra te zovem.|
 Ordre de base|Je parle un peu serbe.|Govorim malo srpski.|Malo govorim srpski.|Pas besoin de « ja » : la terminaison -m veut déjà dire « je ».
 Ordre de base|Nous habitons en France.|Mi živimo u Francuskoj.|Živimo u Francuskoj.|Francuska → u Francuskoj : après « u » (à, dans), pour un lieu, la fin du mot change.
 Ordre de base|Je bois du café.|Pijem kafu.||kafa → kafu : un nom féminin complément d'objet passe de -a à -u.
@@ -735,8 +784,69 @@ Terminaisons en contexte|J'ai deux frères.|Imam dva brata.||Après 2, 3, 4 : br
 Terminaisons en contexte|Je viens de Paris.|Dolazim iz Pariza.||iz (de) + Pariz → Pariza.
 Terminaisons en contexte|On mange à huit heures.|Jedemo u osam.|U osam jedemo.|
 Terminaisons en contexte|Parle plus lentement, s'il te plaît.|Govori sporije, molim te.|Molim te, govori sporije.|Impératif : govori ! (parle !).
+Passé et futur|Hier j'ai travaillé.|Juče sam radio.|Juče sam radila.;Radio sam juče.|Passé = sam + participe. radio (homme), radila (femme).
+Passé et futur|Nous avons regardé un film.|Gledali smo film.||
+Passé et futur|Où étais-tu ?|Gde si bio?|Gde si bila?|
+Passé et futur|Je n'ai pas dormi.|Nisam spavao.|Nisam spavala.|
+Passé et futur|Demain je viendrai.|Sutra ću doći.|Doći ću sutra.|Futur = ću + infinitif.
+Passé et futur|Est-ce que tu viendras ?|Da li ćeš doći?|Hoćeš li doći?|
+Passé et futur|Cet été nous irons en Serbie.|Ovog leta ćemo ići u Srbiju.|Ići ćemo u Srbiju ovog leta.|u + Srbiju : on y va (mouvement).
+Passé et futur|Grand-père a raconté une histoire.|Deda je ispričao priču.||
 `;
 const SENTS = SENTS_RAW.trim().split('\n').map(l => { const [cat, fr, sr, alts, note] = l.split('|'); return { cat, fr, sr, alts: alts ? alts.split(';').map(s => s.trim()).filter(Boolean) : [], note: note || '' }; });
+const SENT_LEVEL = { 'Premiers pas': 1, 'Ordre de base': 2, 'Négation': 3, 'Questions': 3, 'Vouloir, pouvoir, devoir': 4, 'Petits mots en 2e position': 5, 'Terminaisons en contexte': 5, 'Passé et futur': 6 };
+SENTS.sort((a, b) => SENT_LEVEL[a.cat] - SENT_LEVEL[b.cat]);
+/* Grammaire à trous : catégorie|français|serbe avec [réponse]|mot de base|autres choix|explication */
+const GRAM_RAW = `
+Complément d'objet|Je bois du café.|Pijem [kafu].|kafa|kafa,kafe,kafi|Nom féminin objet : -a devient -u.
+Complément d'objet|Je lis un livre.|Čitam [knjigu].|knjiga|knjiga,knjige,knjizi|Féminin objet : -u.
+Complément d'objet|J'ai une sœur.|Imam [sestru].|sestra|sestra,sestre,sestri|Après imam, le féminin passe à -u.
+Complément d'objet|Je mange une pomme.|Jedem [jabuku].|jabuka|jabuka,jabuke,jabuci|Féminin objet : -u.
+Complément d'objet|J'attends maman.|Čekam [mamu].|mama|mama,mami,mame|Féminin objet : -u.
+Complément d'objet|Je vois mon frère.|Vidim [brata].|brat|brat,bratu,bratom|Masculin d'une personne ou d'un animal, objet : +a.
+Complément d'objet|J'ai un chien.|Imam [psa].|pas|pas,psu,psom|Animal masculin objet : pas → psa.
+Complément d'objet|Je regarde un film.|Gledam [film].|film|filma,filmu,filmom|Masculin d'une chose : ne change pas.
+Lieu (où on est)|J'habite en France.|Živim u [Francuskoj].|Francuska|Francuska,Francusku,Francuske|Après u, quand on y est : -oj pour cet adjectif.
+Lieu (où on est)|Je travaille à Belgrade.|Radim u [Beogradu].|Beograd|Beograd,Beograda,Beogradom|u + lieu où on est : masculin en -u.
+Lieu (où on est)|Le livre est sur la table.|Knjiga je na [stolu].|sto|sto,stola,stolom|na + où : sto → stolu.
+Lieu (où on est)|Les enfants sont à l'école.|Deca su u [školi].|škola|škola,školu,škole|u + où : féminin en -i.
+Lieu (où on est)|Maman est dans la cuisine.|Mama je u [kuhinji].|kuhinja|kuhinja,kuhinju,kuhinje|u + où : -i.
+Lieu (où on est)|Nous sommes au parc.|Mi smo u [parku].|park|park,parka,parkom|u + où : -u.
+Direction (où on va)|Je vais à l'école.|Idem u [školu].|škola|školi,škole,škola|Mouvement : u + -u. On y est : u školi.
+Direction (où on va)|Nous allons en Serbie.|Idemo u [Srbiju].|Srbija|Srbiji,Srbije,Srbija|Mouvement : -u.
+Direction (où on va)|Je vais au marché.|Idem na [pijacu].|pijaca|pijaci,pijace,pijaca|Mouvement : na + -u.
+De, chez, sans|Je vais chez grand-mère.|Idem kod [bake].|baka|baka,baku,baki|kod + génitif : féminin en -e.
+De, chez, sans|Je viens de France.|Ja sam iz [Francuske].|Francuska|Francuska,Francuskoj,Francusku|iz + génitif.
+De, chez, sans|Un café sans sucre.|Kafa bez [šećera].|šećer|šećer,šećeru,šećerom|bez + génitif : masculin +a.
+De, chez, sans|Un verre d'eau.|Čaša [vode].|voda|voda,vodu,vodi|Quantité + génitif.
+De, chez, sans|J'ai deux frères.|Imam dva [brata].|brat|brat,braća,bratu|Après 2, 3, 4 : +a.
+De, chez, sans|Je n'ai pas le temps.|Nemam [vremena].|vreme|vreme,vremenu,vremenom|Après nemam : génitif.
+De, chez, sans|Près de la maison.|Blizu [kuće].|kuća|kuća,kuću,kući|blizu + génitif.
+De, chez, sans|Après le déjeuner.|Posle [ručka].|ručak|ručak,ručku,ručkom|posle + génitif : ručak → ručka.
+À quelqu'un|J'écris à maman.|Pišem [mami].|mama|mama,mamu,mame|À qui ? datif : féminin en -i.
+À quelqu'un|J'aide grand-mère.|Pomažem [baki].|baka|baka,baku,bake|pomagati demande le datif.
+À quelqu'un|Je donne le livre à mon frère.|Dajem knjigu [bratu].|brat|brat,brata,bratom|À qui ? masculin en -u.
+Avec|Je vais avec mon frère.|Idem sa [bratom].|brat|brat,brata,bratu|sa + instrumental : masculin +om.
+Avec|Un café au lait.|Kafa sa [mlekom].|mleko|mleko,mleka,mleku|sa + -om.
+Avec|J'y vais en bus.|Idem [autobusom].|autobus|autobus,autobusa,autobusu|Moyen de transport : instrumental, sans sa.
+Avec|Je parle avec ma sœur.|Pričam sa [sestrom].|sestra|sestra,sestru,sestre|sa + -om.
+Avec|J'habite avec mes parents.|Živim sa [roditeljima].|roditelji|roditelji,roditelje,roditelja|Instrumental pluriel : -ima.
+Passé|Hier j'ai travaillé.|Juče [sam] radio.|biti|si,je,smo|ja → sam.
+Passé|Elle a travaillé.|Ona je [radila].|raditi|radio,radili,radim|Féminin : -la.
+Passé|Nous avons regardé un film.|Mi smo [gledali] film.|gledati|gledao,gledala,gledamo|Pluriel : -li.
+Passé|Où étais-tu ? (à un garçon)|Gde si [bio]?|biti|bila,bili,biti|Masculin : bio.
+Passé|Ana est venue hier.|Ana je [došla] juče.|doći|došao,došli,doći|Féminin : došla.
+Futur|Demain je viendrai.|Sutra [ću] doći.|hteti|ćeš,će,ćemo|ja → ću.
+Futur|Je travaillerai demain.|[Radiću] sutra.|raditi|Radim,Radio,Radiš|Verbe en -ti au futur collé : raditi → radiću.
+Futur|Tu viendras ?|Da li [ćeš] doći?|hteti|ću,će,ćete|ti → ćeš.
+Futur|Ils dormiront.|Oni [će] spavati.|hteti|ću,ćeš,ćemo|oni → će.
+Accord|C'est ma sœur.|To je [moja] sestra.|moj|moj,moje,moju|Féminin : moja.
+Accord|C'est mon frère.|To je [moj] brat.|moj|moja,moje,mog|Masculin : moj.
+Accord|C'est mon enfant.|To je [moje] dete.|moj|moj,moja,moju|Neutre : moje.
+Accord|C'est un bon café.|To je [dobra] kafa.|dobar|dobar,dobro,dobru|kafa est féminin : dobra.
+`;
+const GRAM = GRAM_RAW.trim().split('\n').map(l => { const [cat, fr, t, base, opts, note] = l.split('|'); const m = t.match(/\[(.+?)\]/); return { cat, fr, ans: m[1], before: t.slice(0, m.index), after: t.slice(m.index + m[0].length), full: t.replace(/[\[\]]/g, ''), base, opts: opts.split(','), note }; });
+const GRAM_BY = Object.fromEntries(GRAM.map(g => [g.full, g]));
 const SENT_BY = Object.fromEntries(SENTS.map(s => [s.sr, s]));
 
 /* Compose mode: français|serbe|autres réponses serbes (;)|mots à connaître (forme du dictionnaire, ,)|explication|autres traductions françaises (;)
@@ -1034,7 +1144,7 @@ function toCyr(s){
 
 /* Storage. Keys: words = "serbe::sf|fs", verbs = "v:infinitif", sentences = "s:phrase serbe". */
 const KEY = 'serbe-en-poche-v1';
-const DEFAULTS = { savedAt: 0, resetAt: 0, items: {}, unlocked: {}, testWords: [], sorted: {}, lastTest: null, newDay: -1, newCounts: { words: 0, verbs: 0, sentences: 0 }, settings: { dir: 'both', script: 'latin', newPerDay: 15, newVerbs: 2, newSents: 5, theme: '' } };
+const DEFAULTS = { log: {}, savedAt: 0, resetAt: 0, items: {}, unlocked: {}, testWords: [], sorted: {}, lastTest: null, newDay: -1, newCounts: { words: 0, verbs: 0, sentences: 0 }, settings: { dir: 'both', script: 'latin', newPerDay: 15, newVerbs: 2, newSents: 5, theme: '' } };
 let S = load();
 function load(){
   const d = JSON.parse(JSON.stringify(DEFAULTS));
@@ -1044,7 +1154,7 @@ function load(){
       const p = JSON.parse(raw);
       const counts = { ...d.newCounts, ...(p.newCounts || {}) };
       if (typeof p.newCount === 'number' && !p.newCounts) counts.words = p.newCount; /* v1 format */
-      return { savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, newDay: p.newDay ?? -1, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
+      return { log: p.log || {}, savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, newDay: p.newDay ?? -1, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
     }
   } catch (e) {}
   return d;
@@ -1066,20 +1176,21 @@ function capIvl(it){
 function packState(){
   const items = {};
   for (const [k, it] of Object.entries(S.items)) items[k] = [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first];
-  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, lastTest: S.lastTest, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
+  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
 }
 let localOk = true;
 function writeLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); localOk = true; } catch (e) { localOk = false; } }
 function save(){ S.savedAt = Date.now(); writeLocal(); try { schedulePush(); } catch (e) {} }
 function today(){ const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
 
-function modeOf(k){ return k.startsWith('t:') ? 'themes' : k.startsWith('v:') ? 'verbs' : k.startsWith('s:') ? 'sentences' : 'words'; }
+function modeOf(k){ return k.startsWith('t:') ? 'themes' : k.startsWith('v:') ? 'verbs' : k.startsWith('s:') ? 'sentences' : k.startsWith('g:') ? 'gram' : 'words'; }
 function dirs(){ return S.settings.dir === 'both' ? ['sf', 'fs'] : [S.settings.dir]; }
 function active(k){
   const m = modeOf(k);
   if (m === 'themes'){ const [id, dir] = k.split('::'); return !!TH_BY[id] && dir === 'fs'; }
   if (m === 'verbs') return !!VERB_BY[k.slice(2)];
   if (m === 'sentences') return !!SENT_BY[k.slice(2)];
+  if (m === 'gram') return !!GRAM_BY[k.slice(2)];
   const [sr, dir] = k.split('::'); return !!BY_SR[sr] && dirs().includes(dir);
 }
 function limitFor(m){ return m === 'words' ? S.settings.newPerDay : m === 'verbs' ? S.settings.newVerbs : S.settings.newSents; }
@@ -1088,11 +1199,19 @@ function dueKeys(m){
   const t = today();
   return Object.entries(S.items).filter(([k, it]) => modeOf(k) === m && it.due <= t && active(k)).sort((a, b) => a[1].due - b[1].due).map(([k]) => k);
 }
+/* Un niveau de phrases s'ouvre quand 70 % du précédent est réussi. */
+function sentLevel(){
+  let L = 1;
+  while (L < 6){ const a = SENTS.filter(s => SENT_LEVEL[s.cat] === L); if (a.filter(s => isKnown('s:' + s.sr)).length < Math.ceil(a.length * .7)) break; L++; }
+  return L;
+}
 function newKeys(m, limit){
   const out = [];
   if (limit <= 0) return out;
+  if (m === 'gram'){ /* une question de chaque catégorie à tour de rôle, dans l'ordre */
+    for (const g of GRAM){ const k = 'g:' + g.full; if (!S.items[k]){ out.push(k); if (out.length >= limit) break; } } return out; }
   if (m === 'verbs'){ for (const v of VERBS){ const k = 'v:' + v.inf; if (!S.items[k]){ out.push(k); if (out.length >= limit) break; } } return out; }
-  if (m === 'sentences'){ for (const s of SENTS){ const k = 's:' + s.sr; if (!S.items[k]){ out.push(k); if (out.length >= limit) break; } } return out; }
+  if (m === 'sentences'){ const L = sentLevel(); for (const s of SENTS){ if (SENT_LEVEL[s.cat] > L) continue; const k = 's:' + s.sr; if (!S.items[k]){ out.push(k); if (out.length >= limit) break; } } return out; }
   const t = today(), d = dirs();
   for (const c of CARDS){
     for (const dir of d){
@@ -1117,7 +1236,8 @@ function fmtIvl(n){ if (n === 0) return 'tout de suite'; if (n < 7) return n + '
 function grade(k, g){
   const t = today(); let it = S.items[k];
   if (!it){ const m = modeOf(k); newLeft(m); S.newCounts[m] = (S.newCounts[m] || 0) + 1; it = S.items[k] = { ivl: 0, ease: 2.5, due: t, reps: 0, lapses: 0, first: t }; }
-  if (g > 0 && it.due > t) return; /* entraînement : la date ne bouge pas */
+  logReview(t, g > 0);
+  if (g > 0 && it.due > t){ save(); return; } /* entraînement : la date ne bouge pas */
   const ivl = Math.min(nextIvl(it, g), ivlCap(it, t));
   if (g === 0){ it.lapses += it.reps > 0 ? 1 : 0; it.ease = Math.max(1.3, it.ease - 0.2); }
   if (g === 1) it.ease = Math.max(1.3, it.ease - 0.15);
@@ -1141,12 +1261,35 @@ function check(typed, target, alts){
 }
 
 /* Speech: only shown if the device has a Serbian (or Croatian/Bosnian) voice installed. */
-let voice = null;
+let voice = null, lastSpoken = 0;
+/* Voix de l'appareil : serbe si elle existe, sinon croate ou bosnienne (même prononciation des lettres). */
 function pickVoice(){
-  try { const vs = speechSynthesis.getVoices(); voice = vs.find(v => /^sr/i.test(v.lang)) || vs.find(v => /^(hr|bs)/i.test(v.lang)) || null; } catch (e) { voice = null; }
+  try {
+    const vs = speechSynthesis.getVoices().filter(v => /^(sr|hr|bs)([-_]|$)/i.test(v.lang));
+    const rank = v => (/^sr/i.test(v.lang) ? 0 : 10) + (/enhanced|premium|améliorée|natural/i.test(v.name + v.voiceURI) ? 0 : 1);
+    voice = vs.sort((a, b) => rank(a) - rank(b))[0] || null;
+  } catch (e) { voice = null; }
 }
-if ('speechSynthesis' in window){ pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', () => { const had = !!voice; pickVoice(); if (!had && voice && cur) renderReview(); }); } catch (e) {} }
-function speak(text){ try { const u = new SpeechSynthesisUtterance(text); u.voice = voice; u.lang = voice.lang; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+if ('speechSynthesis' in window){ pickVoice(); try { speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) {} [300, 1200, 3000].forEach(ms => setTimeout(pickVoice, ms)); }
+function toast(msg){
+  let el = document.getElementById('toast');
+  if (!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 7000);
+}
+const NO_VOICE = 'Pas de voix serbe ou croate sur cet appareil. Sur iPhone : Réglages > Accessibilité > Contenu énoncé > Voix > Croate, puis télécharge la voix.';
+function speak(text){
+  if (!('speechSynthesis' in window)){ toast('Ce navigateur ne sait pas lire à voix haute.'); return; }
+  if (Date.now() - lastSpoken < 350) return; lastSpoken = Date.now();
+  pickVoice();
+  try {
+    if (!voice && speechSynthesis.getVoices().length){ toast(NO_VOICE); return; }
+    const u = new SpeechSynthesisUtterance(text.replace(/\s*\/\s*/g, ', ').replace(/…/g, ''));
+    if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'hr-HR';
+    u.rate = .85;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.resume(); speechSynthesis.speak(u);
+  } catch (e) { toast('La lecture audio n’a pas marché.'); }
+}
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1154,7 +1297,7 @@ function shown(text){ return S.settings.script === 'cyr' ? toCyr(text) : text; }
 function srBlock(text){
   return `<span>${esc(shown(text))}</span>${S.settings.script === 'both' ? `<span class="cyr">${esc(toCyr(text))}</span>` : ''}`;
 }
-function speakBtn(){ return voice ? `<button class="speak" id="b-speak" aria-label="Écouter en serbe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>` : ''; }
+function speakBtn(){ return `<button class="speak" id="b-speak" aria-label="Écouter en serbe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>`; }
 function practice(it){ return !!it && it.due > today(); }
 function gradesHtml(it){
   const pr = practice(it);
@@ -1165,7 +1308,7 @@ function gradesHtml(it){
 let mode = 'words', queue = [], cur = null, revealed = false, typed = '', typedForms = [], tiles = [], built = [];
 const extra = { words: 0, verbs: 0, sentences: 0 };
 function buildQueue(){ queue = [...dueKeys(mode), ...newKeys(mode, newLeft(mode) + extra[mode])]; }
-function next(){ const rv = $('#v-review'); rv.classList.remove('enter'); void rv.offsetWidth; rv.classList.add('enter'); cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); renderReview(); }
+function next(){ const rv = $('#v-review'); rv.classList.remove('enter'); void rv.offsetWidth; rv.classList.add('enter'); cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); if (cur && modeOf(cur) === 'gram') setupGram(); renderReview(); }
 function answer(g){ if (express && g === 0) express.missed.add(cur); grade(cur, g); queue.shift(); if (g === 0) queue.splice(Math.min(3, queue.length), 0, cur); next(); }
 
 /* Levels (paliers): one per word category, unlocked when every word of the previous one is known in every active direction. */
@@ -2406,11 +2549,34 @@ function renderCounts(){
   $('#counts').innerHTML = `<b>${due}</b> à revoir · <b>${nw}</b> nouvelles · ${seen}/${total} ${unit}`;
 }
 
+function renderHub(v){
+  const verbs = mode === 'verbs', n = dueKeys(mode).length, L = sentLevel();
+  const all = verbs ? VERBS.length : SENTS.length, done = (verbs ? VERBS.map(x => 'v:' + x.inf) : SENTS.map(x => 's:' + x.sr)).filter(isKnown).length;
+  const g = dueKeys('gram').length;
+  v.innerHTML = `<div class="hero"><h2>${verbs ? 'Conjugaison' : 'Phrases'}</h2><p>${n ? n + ' à revoir' : 'Rien en retard'}${verbs ? '' : ' · niveau ' + L + ' sur 6'}</p>
+      <button class="btn xpress" id="b-hub">${verbs ? 'S’entraîner aux verbes' : 'Construire des phrases'}</button></div>
+    <div class="card"><div class="skill"><div class="row" style="justify-content:space-between"><b>${verbs ? 'Verbes réussis' : 'Phrases réussies'}</b><span class="note">${done}/${all}</span></div><div class="track"><i style="width:${Math.round(done / all * 100)}%"></i></div>${verbs ? '' : '<small>Réussis 70 % d’un niveau pour ouvrir le suivant.</small>'}</div></div>
+    ${verbs ? '' : `<button class="btn" id="b-gram">Grammaire à trous${g ? ' · ' + g + ' à revoir' : ''}</button><button class="btn ghost" id="b-compose2">Faire des phrases avec mes mots</button>`}
+    ${verbs ? '<button class="btn ghost" id="b-rules">Voir les règles en images</button>' : ''}
+    <button class="link" id="b-list">${verbs ? 'Voir tous les verbes' : 'Voir toutes les phrases'}</button>`;
+  const m = mode;
+  $('#b-hub').addEventListener('click', () => startExpress(m));
+  $('#b-gram')?.addEventListener('click', () => startExpress('gram'));
+  $('#b-compose2')?.addEventListener('click', startCompose);
+  $('#b-list').addEventListener('click', openList);
+}
+function sentExtras(v){
+  const n = dueKeys('gram').length;
+  v.insertAdjacentHTML('afterbegin', `<div class="note">Phrases : niveau ${sentLevel()} sur 6. Réussis 70 % d’un niveau pour ouvrir le suivant.</div><button class="btn" id="b-gram">Grammaire à trous${n ? ' · ' + n + ' à revoir' : ''}</button><button class="btn ghost" id="b-compose2">Faire des phrases avec mes mots</button>`);
+  $('#b-gram').addEventListener('click', () => startExpress('gram')); $('#b-compose2').addEventListener('click', startCompose);
+}
 function renderReview(){
   renderCounts();
   const v = $('#v-review');
-  document.body.classList.toggle('focus', !!(express || (mode === 'words' && lesson && cur && !compose) || (mode === 'themes' && session && cur)));
+  /* Écrans d'exercice : page bloquée, sans défilement. */
+  document.body.classList.toggle('focus', !!(express || (compose && compose.kind === 'trad' && compose.step !== 'home') || (!compose && mode === 'words' && lesson && lesson !== '__known__') || (!compose && mode === 'themes' && session)));
   if (express) return renderExpress(v);
+  if (!compose && (mode === 'verbs' || mode === 'sentences')) return renderHub(v);
   if (compose) return renderCompose(v);
   if (mode === 'themes') return renderThemes(v);
   if (mode === 'words' && !lesson) return renderPath(v);
@@ -2430,7 +2596,8 @@ function renderReview(){
     </div>`;
     $('#b-more')?.addEventListener('click', () => { extra[mode] += mode === 'words' ? 10 : mode === 'verbs' ? 2 : 5; buildQueue(); next(); });
     $('#b-list').addEventListener('click', openList);
-    if (mode === 'sentences'){ v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`); $('#b-compose2').addEventListener('click', startCompose); }
+    if (mode === 'sentences'){ sentExtras(v); }
+    if (false){ v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`); $('#b-compose2').addEventListener('click', startCompose); }
     return;
   }
   const m = modeOf(cur);
@@ -2440,7 +2607,8 @@ function renderReview(){
   $('#b-speak')?.addEventListener('click', () => speak(m === 'words' ? cur.split('::')[0] : m === 'verbs' ? VERB_BY[cur.slice(2)].exSr : cur.slice(2)));
   v.querySelectorAll('.grades button').forEach(b => b.addEventListener('click', () => answer(+b.dataset.g)));
   $('#b-list')?.addEventListener('click', openList);
-  if (mode === 'sentences') v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`), $('#b-compose2').addEventListener('click', startCompose);
+  if (mode === 'sentences' && !express) sentExtras(v);
+  if (false) v.insertAdjacentHTML('afterbegin', `<button class="btn ghost" id="b-compose2" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Faire des phrases avec mes mots</button>`), $('#b-compose2').addEventListener('click', startCompose);
   if (mode === 'words' && lesson){
     const pct = lessonTotal ? Math.round((lessonTotal - queue.length) / lessonTotal * 100) : 0;
     v.insertAdjacentHTML('afterbegin', `<div class="lbar" style="margin-bottom:12px"><button class="link" id="b-quit" aria-label="Quitter la leçon">✕</button><div class="track"><i style="width:${pct}%"></i></div><span class="lname">${lesson === '__due__' ? 'Révisions' : esc(lesson)}</span></div>`);
@@ -2469,7 +2637,7 @@ function renderWord(v){
   html += `</div>${lesson ? '' : '<button class="link" id="b-list">Voir tous les mots</button>'}`;
   v.innerHTML = html;
   const inp = $('#typed');
-  if (revealed) inp.value = typed;
+  if (revealed){ inp.value = typed; const vd = check(typed, fromSr ? c.fr : c.sr); if (vd) v.querySelector(`.grades button[data-g="${{ ok: 2, close: 1, no: 0 }[vd]}"]`)?.classList.add('rec'); }
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !revealed){ e.preventDefault(); reveal(); } });
   $('#b-reveal')?.addEventListener('click', reveal);
 }
@@ -2560,6 +2728,7 @@ function reveal(){
   typed = $('#typed')?.value || '';
   typedForms = [0, 1, 2, 3, 4, 5].map(i => $('#c' + i)?.value || '');
   revealed = true; renderReview();
+  if (S.settings.audio !== false && voice) $('#b-speak')?.click();
 }
 
 /* Thèmes : une fiche illustrée par thème, puis des cartes à retourner (même répétition espacée que le reste). */
@@ -2625,9 +2794,10 @@ function renderThemes(v){
 /* Révision express : tout ce qui est à revoir (mots, thèmes, verbes, phrases), mélangé, par séries de 20. */
 const SERIE = 20;
 let express = null;
-function expressDue(){ return ['words', 'themes', 'verbs', 'sentences'].flatMap(dueKeys); }
-function expressQueue(){
-  const due = expressDue().sort((a, b) => S.items[a].due - S.items[b].due).slice(0, SERIE);
+const ALL_MODES = ['words', 'themes', 'verbs', 'sentences', 'gram'];
+function expressDue(only){ return (only ? [only] : ALL_MODES).flatMap(dueKeys); }
+function expressQueue(only){
+  const due = expressDue(only).sort((a, b) => S.items[a].due - S.items[b].due).slice(0, SERIE);
   let q = shuffle(due), training = false;
   if (q.length < SERIE){
     const started = THEMES.filter(th => thKeys(th).some(id => S.items[id + '::fs']));
@@ -2635,42 +2805,45 @@ function expressQueue(){
       [...mineNew(), ...newKeys('words', newLeft('words'))],
       started.flatMap(th => thKeys(th).map(id => id + '::fs').filter(k => !S.items[k])),
       newKeys('verbs', newLeft('verbs')),
-      newKeys('sentences', newLeft('sentences'))
+      newKeys('sentences', newLeft('sentences')),
+      newKeys('gram', newLeft('gram'))
     ];
+    if (only){ fresh.length = 0; fresh.push(newKeys(only, only === 'gram' ? 10 : newLeft(only))); }
     const add = [];
     for (let i = 0; add.length < SERIE - q.length && fresh.some(f => f.length > i); i++) for (const f of fresh) if (f[i] && !add.includes(f[i]) && add.length < SERIE - q.length) add.push(f[i]);
     q = [...q, ...add];
   }
   if (!q.length){
     training = true;
-    q = shuffle(Object.keys(S.items).filter(active).sort((a, b) => (S.items[a].ivl - S.items[b].ivl) || (S.items[b].lapses - S.items[a].lapses)).slice(0, SERIE));
-    if (!q.length) q = newKeys('words', SERIE);
+    q = shuffle(Object.keys(S.items).filter(k => active(k) && (!only || modeOf(k) === only)).sort((a, b) => (S.items[a].ivl - S.items[b].ivl) || (S.items[b].lapses - S.items[a].lapses)).slice(0, SERIE));
+    if (!q.length) q = newKeys(only || 'words', SERIE);
   }
   return { q, training };
 }
-function startExpress(){
-  const { q, training } = expressQueue();
+function startExpress(only){
+  only = typeof only === 'string' ? only : null;
+  const { q, training } = expressQueue(only);
   compose = null; lesson = null; theme = null; session = false;
-  express = { total: q.length, missed: new Set(), training };
+  express = { only, back: ['verbs', 'sentences'].includes(mode) && $('#v-review') && document.body.dataset.page === mode ? mode : 'words', total: q.length, missed: new Set(), training };
   queue = q; document.body.classList.add('focus');
   document.querySelectorAll('section[id^="v-"]').forEach(x => x.hidden = x.id !== 'v-review'); $('#counts').hidden = true;
   next(); window.scrollTo(0, 0);
 }
-function stopExpress(){ express = null; queue = []; cur = null; document.body.classList.remove('focus'); show('words'); window.scrollTo(0, 0); }
+function stopExpress(){ const back = express ? express.back : 'words'; express = null; queue = []; cur = null; document.body.classList.remove('focus'); show(back); window.scrollTo(0, 0); }
 function renderExpress(v){
   const E = express;
   if (!cur){
-    const left = expressDue().length, good = E.total - E.missed.size;
+    const left = expressDue(E.only).length, good = E.total - E.missed.size;
     v.innerHTML = `<div class="card done"><h2>Série terminée</h2><div class="big">${good}/${E.total}</div>
       <p class="note">${E.total ? 'réussis du premier coup. ' : ''}${left ? left + ' carte' + (left > 1 ? 's' : '') + ' encore à revoir.' : 'Plus rien à revoir pour le moment : la suite sert d’entraînement.'}</p>
       <button class="btn" id="b-xagain">Encore une série</button><button class="link" id="b-xquit">Terminer</button></div>`;
-    $('#b-xagain').addEventListener('click', startExpress); $('#b-xquit').addEventListener('click', stopExpress);
+    $('#b-xagain').addEventListener('click', () => startExpress(E.only)); $('#b-xquit').addEventListener('click', stopExpress);
     return;
   }
   const m = modeOf(cur), done = E.total - new Set(queue).size;
   if (m === 'themes'){ theme = TH_BY[cur.split('::')[0]].th; session = true; lessonTotal = 0; renderThemes(v); }
   else {
-    if (m === 'words') renderWord(v); else if (m === 'verbs') renderVerb(v); else renderSentence(v);
+    if (m === 'words') renderWord(v); else if (m === 'verbs') renderVerb(v); else if (m === 'gram') renderGram(v); else renderSentence(v);
     v.querySelectorAll('#b-list, #b-rules').forEach(x => x.remove());
     $('#b-speak')?.addEventListener('click', () => speak(m === 'words' ? cur.split('::')[0] : m === 'verbs' ? VERB_BY[cur.slice(2)].exSr : cur.slice(2)));
     v.querySelectorAll('.grades button').forEach(b => b.addEventListener('click', () => answer(+b.dataset.g)));
@@ -2679,6 +2852,83 @@ function renderExpress(v){
   v.insertAdjacentHTML('afterbegin', `<div class="lbar" style="margin-bottom:12px"><button class="link" id="b-xquit" aria-label="Arrêter la révision">✕</button><div class="track"><i style="width:${E.total ? Math.round(done / E.total * 100) : 0}%"></i></div><span class="lname">${done}/${E.total}${E.training ? ' · entraînement' : ''}</span></div>`);
   $('#b-xquit').addEventListener('click', stopExpress);
 }
+/* Grammaire à trous : choix tant que c'est neuf, à écrire ensuite. La réponse est corrigée par l'appli. */
+let gramOpts = [];
+function setupGram(){ const g = GRAM_BY[cur.slice(2)]; gramOpts = shuffle([g.ans, ...g.opts]); }
+function renderGram(v){
+  const g = GRAM_BY[cur.slice(2)], it = S.items[cur], write = !!it && it.ivl >= 4;
+  const gap = revealed ? `<b class="gapv">${esc(shown(g.ans))}</b>` : '<span class="gap"></span>';
+  let html = `<div class="card"><div class="meta"><span>Complète la phrase</span><span class="pill${it ? '' : ' new'}">${it ? '' : 'Nouveau · '}${esc(g.cat)}</span></div>
+    <div class="prompt sentence"><span>${esc(shown(g.before))}${gap}${esc(shown(g.after))}</span><small>${esc(g.fr)} · mot : ${esc(shown(g.base))}</small></div>`;
+  if (!revealed){
+    html += write
+      ? `<input type="text" id="typed" placeholder="Le mot manquant" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" id="b-reveal">Vérifier</button>`
+      : `<div class="choices">${gramOpts.map((o, i) => `<button class="btn ghost" data-o="${i}">${esc(shown(o))}</button>`).join('')}</div>`;
+  } else {
+    const verdict = typed ? check(typed, g.ans) : 'no', good = verdict !== 'no';
+    html += `<div class="answer"><div class="verdict ${verdict}">${verdict === 'ok' ? 'Exact' : good ? 'Presque : attention aux accents' : 'La bonne réponse : ' + esc(shown(g.ans))}</div>
+      <div class="row"><div class="main" style="flex:1;min-width:0">${esc(shown(g.full))}</div>${speakBtn()}</div><div class="note">${esc(g.note)}</div></div>`;
+    html += good ? gradesHtml(it) : `<div class="grades" style="grid-template-columns:1fr"><button data-g="0">Continuer<small>revient dans un instant</small></button></div>`;
+  }
+  v.innerHTML = html + '</div>';
+  v.querySelectorAll('.choices button').forEach(b => b.addEventListener('click', () => { typed = gramOpts[+b.dataset.o]; revealed = true; renderReview(); if (S.settings.audio !== false && voice) speak(g.full); }));
+  $('#b-reveal')?.addEventListener('click', reveal);
+  $('#typed')?.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); reveal(); } });
+}
+
+/* Statistiques et niveau estimé */
+function statsData(){
+  const all = Object.entries(S.items).filter(([k]) => active(k)), ok = it => it.ivl >= 1, solid = it => it.ivl >= 7;
+  const themeSr = k => TH_BY[k.split('::')[0]];
+  const words = new Map(), verbs = new Set();
+  let read = 0, write = 0, sent = 0, gram = 0;
+  for (const [k, it] of all){
+    if (!ok(it)) continue;
+    const m = modeOf(k);
+    if (m === 'words'){ const [sr, d] = k.split('::'); if (BY_SR[sr] && BY_SR[sr].cat === 'Verbes') verbs.add(sr); else if (!/\s/.test(sr) || sr.split(' ').length < 3) words.set(plain(sr), (words.get(plain(sr)) || false) || solid(it)); if (d === 'sf') read++; else write++; }
+    else if (m === 'themes'){ const w = themeSr(k); if (w.g === 'verbe') verbs.add(w.sr); else if (w.g !== 'expr.') words.set(plain(w.sr), (words.get(plain(w.sr)) || false) || solid(it)); write++; }
+    else if (m === 'verbs') verbs.add(k.slice(2));
+    else if (m === 'sentences') sent++;
+    else if (m === 'gram') gram++;
+  }
+  const K = knownSets();
+  for (const x of K.words.keys()) if (!words.has(plain(x))) words.set(plain(x), false);
+  for (const x of K.verbs.keys()) verbs.add(x);
+  const conj = all.filter(([k, it]) => modeOf(k) === 'verbs' && ok(it)).length;
+  return { words: words.size, solid: [...words.values()].filter(Boolean).length, verbs: verbs.size, conj, read, write, sent, gram };
+}
+/* Repères : A1 ≈ 500 mots, A2 ≈ 1 000. Pour les phrases et la grammaire : part du contenu de l'appli réussie. */
+function levelOf(x, steps){
+  const names = ['Débutant', 'Vers A1', 'A1', 'A2'];
+  let i = 0; while (i < steps.length && x >= steps[i]) i++;
+  return { name: names[i], next: i < steps.length ? steps[i] : null, nextName: names[i + 1] };
+}
+function renderStats(){
+  const d = statsData(), t = today();
+  const days = [...Array(7)].map((_, i) => { const day = t - 6 + i, v = S.log[day] || [0, 0]; return { n: v[0], ok: v[1], l: 'DLMMJVS'[new Date(day * 86400000).getUTCDay()] }; });
+  const max = Math.max(1, ...days.map(x => x.n)), n = days.reduce((a, x) => a + x.n, 0), good = days.reduce((a, x) => a + x.ok, 0);
+  let streak = 0; for (let day = S.log[t] ? t : t - 1; S.log[day]; day--) streak++;
+  const skill = (title, x, steps, unit) => { const L = levelOf(x, steps); return `<div class="skill"><div class="row" style="justify-content:space-between"><b>${title}</b><span class="pill new">${L.name}</span></div><div class="track"><i style="width:${Math.min(100, Math.round(x / (L.next || x || 1) * 100))}%"></i></div><small>${x} ${unit}${L.next ? ` · ${L.next - x} de plus pour « ${L.nextName} »` : ''}</small></div>`; };
+  $('#v-stats').innerHTML = `
+    <div class="stats"><div><b>${d.words}</b><span>mots sus</span></div><div><b>${d.verbs}</b><span>verbes sus</span></div><div><b>${d.conj}</b><span>verbes conjugués</span></div></div>
+    <div class="stats"><div><b>${d.solid}</b><span>mots bien ancrés</span></div><div><b>${n ? Math.round(good / n * 100) + ' %' : '–'}</b><span>réussite (7 j)</span></div><div><b>${streak}</b><span>jours d’affilée</span></div></div>
+    <h2 class="section">Ton niveau estimé</h2>
+    <div class="card">
+      ${skill('Vocabulaire', d.words + d.verbs, [100, 500, 1000], 'mots et verbes')}
+      ${skill('Comprendre à l’écrit', d.read, [100, 500, 1000], 'cartes serbe → français')}
+      ${skill('Écrire et dire', d.write, [100, 500, 1000], 'cartes français → serbe')}
+      ${skill('Faire des phrases', d.sent, [15, 45, 150], 'phrases réussies')}
+      ${skill('Grammaire', d.conj + d.gram, [20, 60, 180], 'points réussis')}
+      <p class="note" style="margin:0">C’est un repère calculé avec ce que tu réussis dans l’appli, pas un examen. L’oral (comprendre et parler) n’est pas mesuré : parle avec ta famille.${S.lastTest ? ` Ton dernier test rapide : environ ${S.lastTest.est.toLocaleString('fr-FR')} mots reconnus.` : ''}</p>
+    </div>
+    <h2 class="section">7 derniers jours</h2>
+    <div class="card"><div class="bars">${days.map(x => `<div><small>${x.n || ''}</small><i style="height:${Math.round(x.n / max * 90)}px"></i><span>${x.l}</span></div>`).join('')}</div><p class="note" style="margin:0">${n} réponses. Vise une série par jour plutôt qu’une grosse séance de temps en temps.</p></div>`;
+}
+function logReview(t, good){
+  const v = S.log[t] || [0, 0]; S.log[t] = [v[0] + 1, v[1] + (good ? 1 : 0)];
+  for (const d of Object.keys(S.log)) if (+d < t - 60) delete S.log[d];
+}
+
 /* List view (per mode) */
 function openList(){ $('#v-review').hidden = true; $('#v-list').hidden = false; $('#search').value = ''; renderList(); }
 function statusPill(keys){
@@ -2717,7 +2967,7 @@ function renderList(){
 
 function renderSettings(){
   $('#s-dir').value = S.settings.dir; $('#s-script').value = S.settings.script; $('#s-new').value = S.settings.newPerDay;
-  $('#s-newv').value = S.settings.newVerbs; $('#s-news').value = S.settings.newSents; $('#s-theme').value = S.settings.theme || '';
+  $('#s-newv').value = S.settings.newVerbs; $('#s-news').value = S.settings.newSents; $('#s-theme').value = S.settings.theme || ''; $('#s-audio').value = S.settings.audio === false ? '0' : '1';
   $('#s-export').value = JSON.stringify(packState()); renderSync();
 }
 function applyTheme(){ const t = S.settings.theme; if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
@@ -2729,7 +2979,7 @@ function show(view){
   document.body.classList.remove('focus'); document.body.dataset.page = view;
   const study = ['words', 'themes', 'verbs', 'sentences'].includes(view);
   $('#v-review').hidden = !study; $('#v-list').hidden = true;
-  $('#v-method').hidden = view !== 'method'; $('#v-settings').hidden = view !== 'settings';
+  $('#v-method').hidden = view !== 'method'; $('#v-stats').hidden = view !== 'stats'; if (view === 'stats') renderStats(); $('#v-settings').hidden = view !== 'settings';
   $('#counts').hidden = !study;
   if (view === 'settings') renderSettings();
   if (study){ mode = view; if (view === 'words' || view === 'themes'){ lesson = null; theme = null; session = false; queue = []; cur = null; renderReview(); } else { buildQueue(); next(); } }
@@ -2740,6 +2990,7 @@ $('#search').addEventListener('input', renderList);
 const num = (id, key, max) => $(id).addEventListener('change', e => { S.settings[key] = Math.max(0, Math.min(max, parseInt(e.target.value, 10) || 0)); save(); });
 num('#s-new', 'newPerDay', 100); num('#s-newv', 'newVerbs', 20); num('#s-news', 'newSents', 40);
 $('#s-dir').addEventListener('change', e => { S.settings.dir = e.target.value; save(); });
+$('#s-audio').addEventListener('change', e => { S.settings.audio = e.target.value === '1'; save(); });
 $('#s-script').addEventListener('change', e => { S.settings.script = e.target.value; save(); });
 $('#s-theme').addEventListener('change', e => { S.settings.theme = e.target.value; save(); applyTheme(); });
 $('#b-copy').addEventListener('click', () => {
@@ -2750,6 +3001,7 @@ $('#b-copy').addEventListener('click', () => {
 function adopt(p){
   const d = JSON.parse(JSON.stringify(DEFAULTS));
   S.items = unpackItems(p.items); S.unlocked = { ...(p.unlocked || {}) }; S.testWords = [...(p.testWords || [])]; S.sorted = { ...(p.sorted || {}) };
+  S.log = { ...(p.log || {}) };
   if ('lastTest' in p) S.lastTest = p.lastTest || null;
   if ('newDay' in p){ S.newDay = p.newDay ?? -1; S.newCounts = { ...d.newCounts, ...(p.newCounts || {}) }; }
   S.settings = { ...d.settings, ...(p.settings || {}) }; S.resetAt = p.resetAt || 0;
@@ -2835,6 +3087,7 @@ function mergeRemote(p){
   for (const [k, v] of Object.entries(p.sorted || {})) if (!(k in S.sorted)){ S.sorted[k] = v; ch = true; }
   const have = new Set((S.testWords || []).map(w => w.sr)), add = (p.testWords || []).filter(w => w && !have.has(w.sr));
   if (add.length){ S.testWords = [...(S.testWords || []), ...add]; addMine(add); ch = true; }
+  for (const [d, v] of Object.entries(p.log || {})) if (!S.log[d] || v[0] > S.log[d][0]){ S.log[d] = v; ch = true; }
   if (p.lastTest && (!S.lastTest || p.lastTest.day > S.lastTest.day)){ S.lastTest = p.lastTest; ch = true; }
   if ((p.newDay ?? -1) > S.newDay){ S.newDay = p.newDay; S.newCounts = { ...S.newCounts, ...(p.newCounts || {}) }; ch = true; }
   else if (p.newDay === S.newDay) for (const [m, n] of Object.entries(p.newCounts || {})) if (n > (S.newCounts[m] || 0)){ S.newCounts[m] = n; ch = true; }
