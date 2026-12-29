@@ -430,6 +430,28 @@ nav button:active svg{transform:scale(.88)}
 .bub .rtext{font-size:1.15rem;line-height:1.7} .bub .rtext.cyr{font-size:1rem}
 .bub .rfr{background:var(--surface)}
 .bub .rtools .link{min-height:32px;font-size:.78rem}
+.btn.mic{display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.mic svg,.listen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.mic.on{animation:micpulse 1.1s ease-in-out infinite}
+@keyframes micpulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.btn.mic.on{animation:none}}
+.listen{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.listen .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px}
+.oral .ofoot{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.oral .choices.one{grid-template-columns:1fr;margin-top:0}
+.oral audio,.answer audio{width:100%}
+.oral .seg button{flex:1}
+.said{margin-bottom:6px}
+.plan .menu.did b{color:var(--good)}
+.rpara.playing,.bub.playing{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+.case{border-top:1px solid var(--line);padding:10px 0}
+.case summary{font-weight:700;cursor:pointer;padding:4px 0}
+.case table{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+.case th,.case td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.case th{font-weight:600}
+.case .btn{margin-top:10px}
+.plan{display:flex;flex-direction:column;gap:10px}
+.plan .section{margin-bottom:2px}
 </style>
 
 <div class="wrap">
@@ -1036,6 +1058,35 @@ Accord|C'est ma sœur.|To je [moja] sestra.|moj|moj,moje,moju|Féminin : moja.
 Accord|C'est mon frère.|To je [moj] brat.|moj|moja,moje,mog|Masculin : moj.
 Accord|C'est mon enfant.|To je [moje] dete.|moj|moj,moja,moju|Neutre : moje.
 Accord|C'est un bon café.|To je [dobra] kafa.|dobar|dobar,dobro,dobru|kafa est féminin : dobra.
+Complément d'objet|Je prends le bus.|Uzimam [autobus].|autobus|autobusa,autobusu,autobusom|Masculin d'une chose : ne change pas.
+Complément d'objet|Je cherche papa.|Tražim [tatu].|tata|tata,tati,tate|Même pour un homme, un nom en -a passe à -u.
+Complément d'objet|Nous avons un chat.|Imamo [mačku].|mačka|mačka,mački,mačke|Féminin objet : -u.
+Complément d'objet|Je vois ton fils.|Vidim tvog [sina].|sin|sin,sinu,sinom|Masculin d'une personne, objet : +a.
+Complément d'objet|Elle écrit une lettre.|Ona piše [pismo].|pismo|pisma,pismu,pismom|Neutre : ne change pas.
+Direction (où on va)|Nous allons à la mer.|Idemo na [more].|more|mora,moru,morem|Neutre : ne change pas.
+Direction (où on va)|J'entre dans la chambre.|Ulazim u [sobu].|soba|soba,sobi,sobe|Mouvement vers : accusatif.
+Direction (où on va)|Elle va au travail.|Ona ide na [posao].|posao|poslu,posla,poslom|Mouvement : accusatif, ici sans changement.
+Direction (où on va)|Demain je vais à la banque.|Sutra idem u [banku].|banka|banka,banci,banke|Mouvement : -a devient -u.
+Lieu (où on est)|Les enfants jouent dans la cour.|Deca se igraju u [dvorištu].|dvorište|dvorište,dvorišta,dvorištem|On y est déjà : neutre en -u.
+Lieu (où on est)|Papa est au travail.|Tata je na [poslu].|posao|posao,posla,poslom|posao perd le a : na poslu.
+Lieu (où on est)|Nous habitons en ville.|Živimo u [gradu].|grad|grad,grada,gradom|u + lieu où on est : -u.
+Lieu (où on est)|Les clés sont dans le sac.|Ključevi su u [torbi].|torba|torba,torbu,torbe|Féminin, lieu : -i.
+Lieu (où on est)|Nous parlons du film.|Pričamo o [filmu].|film|film,filma,filmom|Après o : locatif.
+De, chez, sans|Une tasse de café.|Šolja [kafe].|kafa|kafa,kafu,kafi|Féminin après une quantité : -e.
+De, chez, sans|Je viens de Belgrade.|Dolazim iz [Beograda].|Beograd|Beograd,Beogradu,Beogradom|Après iz : masculin en -a.
+De, chez, sans|Le cadeau est de ma sœur.|Poklon je od [sestre].|sestra|sestra,sestru,sestri|Après od : -e.
+De, chez, sans|Beaucoup d'eau.|Mnogo [vode].|voda|voda,vodu,vodi|Après mnogo : génitif.
+De, chez, sans|Avant le déjeuner.|Pre [ručka].|ručak|ručak,ručku,ručkom|ručak perd le a : ručka.
+De, chez, sans|Je n'ai pas de frère.|Nemam [brata].|brat|brat,bratu,bratom|Après nemam : génitif.
+À quelqu'un|J'envoie un message à Ana.|Šaljem poruku [Ani].|Ana|Ana,Anu,Ane|À qui : féminin en -i.
+À quelqu'un|Je téléphone à papa.|Javljam se [tati].|tata|tata,tatu,tate|À qui : -i.
+À quelqu'un|Il donne une pomme à son fils.|Daje jabuku [sinu].|sin|sin,sina,sinom|À qui : masculin en -u.
+À quelqu'un|Je dis tout à maman.|Sve kažem [mami].|mama|mama,mamu,mame|À qui : -i.
+À quelqu'un|Nous aidons le voisin.|Pomažemo [komšiji].|komšija|komšija,komšiju,komšije|pomagati veut le datif.
+Avec|Je vais avec un ami.|Idem sa [drugom].|drug|drug,druga,drugu|sa + masculin : -om.
+Avec|Du pain avec du fromage.|Hleb sa [sirom].|sir|sir,sira,siru|sa + masculin : -om.
+Avec|Nous voyageons en train.|Putujemo [vozom].|voz|voz,voza,vozu|Moyen de transport : instrumental sans sa.
+Avec|J'écris au stylo.|Pišem [olovkom].|olovka|olovka,olovku,olovki|Instrument : -om, sans sa.
 `;
 const GRAM = GRAM_RAW.trim().split('\n').map(l => { const [cat, fr, t, base, opts, note] = l.split('|'); const m = t.match(/\[(.+?)\]/); return { cat, fr, ans: m[1], before: t.slice(0, m.index), after: t.slice(m.index + m[0].length), full: t.replace(/[\[\]]/g, ''), base, opts: opts.split(','), note }; });
 const GRAM_BY = Object.fromEntries(GRAM.map(g => [g.full, g]));
@@ -1336,7 +1387,7 @@ function toCyr(s){
 
 /* Storage. Keys: words = "serbe::sf|fs", verbs = "v:infinitif", sentences = "s:phrase serbe". */
 const KEY = 'serbe-en-poche-v1';
-const DEFAULTS = { log: {}, savedAt: 0, resetAt: 0, items: {}, unlocked: {}, testWords: [], sorted: {}, lastTest: null, conj: null, read: {}, newDay: -1, newCounts: { words: 0, verbs: 0, sentences: 0 }, settings: { dir: 'both', script: 'latin', newPerDay: 15, newVerbs: 2, newSents: 5, theme: '' } };
+const DEFAULTS = { log: {}, savedAt: 0, resetAt: 0, items: {}, unlocked: {}, testWords: [], sorted: {}, lastTest: null, conj: null, read: {}, act: {}, newDay: -1, newCounts: { words: 0, verbs: 0, sentences: 0 }, settings: { dir: 'both', script: 'latin', newPerDay: 15, newVerbs: 2, newSents: 5, theme: '' } };
 let S = load();
 function load(){
   const d = JSON.parse(JSON.stringify(DEFAULTS));
@@ -1346,7 +1397,7 @@ function load(){
       const p = JSON.parse(raw);
       const counts = { ...d.newCounts, ...(p.newCounts || {}) };
       if (typeof p.newCount === 'number' && !p.newCounts) counts.words = p.newCount; /* v1 format */
-      return { log: p.log || {}, savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, conj: p.conj || null, read: p.read || {}, newDay: p.newDay ?? -1, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
+      return { act: p.act || {}, log: p.log || {}, savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, conj: p.conj || null, read: p.read || {}, newDay: p.newDay ?? -1, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
     }
   } catch (e) {}
   return d;
@@ -1368,7 +1419,7 @@ function capIvl(it){
 function packState(){
   const items = {};
   for (const [k, it] of Object.entries(S.items)) items[k] = [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first];
-  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, conj: S.conj || null, read: S.read || {}, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
+  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, conj: S.conj || null, read: S.read || {}, act: S.act || {}, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
 }
 let localOk = true;
 function writeLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); localOk = true; } catch (e) { localOk = false; } }
@@ -3142,7 +3193,7 @@ function renderStats(){
       ${skill('Faire des phrases', d.sent, [15, 45, 150], 'phrases réussies')}
       ${skill('Grammaire', d.conj + d.gram, [20, 60, 180], 'points réussis')}
       ${skill('Règles de conjugaison', CJ_LESSONS.filter(L => (cjState().lessons[L.id] || 0) >= 7).length, [2, 6, 11], 'leçons validées sur 11')}
-      <p class="note" style="margin:0">C’est un repère calculé avec ce que tu réussis dans l’appli, pas un examen. L’oral (comprendre et parler) n’est pas mesuré : parle avec ta famille.${S.lastTest ? ` Ton dernier test rapide : environ ${S.lastTest.est.toLocaleString('fr-FR')} mots reconnus.` : ''}</p>
+      <p class="note" style="margin:0">C’est un repère calculé avec ce que tu réussis dans l’appli, pas un examen. L’oral n’entre pas dans ce niveau : les séries Écouter et Parler t’entraînent, mais elles ne notent pas ton accent. Parle avec ta famille.${S.lastTest ? ` Ton dernier test rapide : environ ${S.lastTest.est.toLocaleString('fr-FR')} mots reconnus.` : ''}</p>
     </div>
     <h2 class="section">7 derniers jours</h2>
     <div class="card"><div class="bars">${days.map(x => `<div><small>${x.n || ''}</small><i style="height:${Math.round(x.n / max * 90)}px"></i><span>${x.l}</span></div>`).join('')}</div><p class="note" style="margin:0">${n} réponses. Vise une série par jour plutôt qu’une grosse séance de temps en temps.</p></div>`;
@@ -3228,7 +3279,7 @@ function adopt(p){
   S.log = { ...(p.log || {}) };
   if ('lastTest' in p) S.lastTest = p.lastTest || null;
   S.conj = p.conj || null;
-  S.read = { ...(p.read || {}) };
+  S.read = { ...(p.read || {}) }; S.act = { ...(p.act || {}) };
   if ('newDay' in p){ S.newDay = p.newDay ?? -1; S.newCounts = { ...d.newCounts, ...(p.newCounts || {}) }; }
   S.settings = { ...d.settings, ...(p.settings || {}) }; S.resetAt = p.resetAt || 0;
   addMine(S.testWords);
@@ -3621,6 +3672,400 @@ function rdPop(t){
   $('#rd-x').addEventListener('click', () => { rdSel = null; $('#v-read').querySelectorAll('.rw.on').forEach(x => x.classList.remove('on')); pop.hidden = true; });
 }
 
+/* ===== Parler, écouter, les cas, plan du jour ===== */
+const SR_API = window.SpeechRecognition || window.webkitSpeechRecognition;
+const APPLE = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/* L'appli installée sur l'écran d'accueil d'un iPhone n'a pas la reconnaissance vocale (limite d'Apple). */
+const IOS_APP = IOS && (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches);
+const CAN_REC = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+let micBlocked = false, micHr = false, micRec = null, micInfo = '';
+/* Dans l'appli Claude (ordinateur), la dictée de Claude remplace la reconnaissance du navigateur quand elle est là. */
+let DICT = null, dictLang = 'sr', dictBad = false;
+try { window.claude?.use?.('dictation').then(d => { DICT = d; }, () => {}); } catch (e) {}
+const useDict = () => !!DICT && !dictBad;
+const canListen = () => useDict() || (!!SR_API && !IOS_APP && !micBlocked);
+const MIC_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+const MIC_ERR = {
+  'not-allowed': 'Le micro est refusé, ou indisponible ici. Autorise-le dans le navigateur, ou dicte avec le micro du clavier.',
+  'service-not-allowed': 'La reconnaissance vocale n’est pas disponible ici. Sur iPhone, active Siri et la dictée, ou dicte avec le micro du clavier.',
+  'audio-capture': 'Aucun micro trouvé sur cet appareil.',
+  'no-speech': 'Je n’ai rien entendu. Réessaie en parlant un peu plus fort.',
+  'network': 'La reconnaissance vocale a besoin d’internet.',
+  'language-not-supported': 'Le serbe n’est pas reconnu ici. Touche à nouveau le micro : je passe en croate, qui se prononce pareil.'
+};
+function stopHear(){ const r = micRec; micRec = null; if (r){ try { r.onend = r.onerror = r.onresult = null; r.abort(); } catch (e) {} } }
+/* Écoute une phrase. done(propositions, erreur). Doit partir d'un clic. */
+function hearDict(done, live){
+  const d = DICT, offs = []; let text = '', over = false, idle, cap, me;
+  const finish = err => {
+    if (over) return; over = true; clearTimeout(idle); clearTimeout(cap); offs.forEach(f => f && f());
+    if (micRec !== me) return; micRec = null;
+    done(text.trim() ? [text.trim()] : [], text.trim() ? '' : (err || 'no-speech'));
+  };
+  const stop = () => { d.stop().then(() => finish(), () => finish()); };
+  const fail = e => {
+    const code = e && e.code;
+    if (code === 'unavailable'){ if (dictLang === 'sr'){ dictLang = 'hr'; finish('language-not-supported'); } else { dictBad = true; finish('service-not-allowed'); } }
+    else if (code === 'not_granted'){ dictBad = true; finish('not-allowed'); }
+    else finish('no-speech');
+  };
+  me = micRec = { stop, abort(){ over = true; clearTimeout(idle); clearTimeout(cap); offs.forEach(f => f && f()); try { d.stop().catch(() => {}); } catch (e) {} } };
+  const wait = () => { clearTimeout(idle); idle = setTimeout(stop, 1800); };
+  offs.push(d.onPartial(({ text: t }) => { if (t){ clearTimeout(idle); if (live) live((text + ' ' + t).trim()); } }));
+  offs.push(d.onFinal(({ text: t }) => { text += t; if (live) live(text.trim()); wait(); }));
+  offs.push(d.onState(({ state, reason }) => { if (state === 'idle' && reason && reason !== 'stopped') { if (reason === 'unavailable') fail({ code: reason }); else finish(); } }));
+  cap = setTimeout(stop, 15000);
+  d.start({ language: dictLang }).catch(fail);
+}
+function hear(done, live){
+  stopHear();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (useDict()) return hearDict(done, live);
+  let r, alts = [], err = '', over = false, t1, t2;
+  const finish = () => {
+    if (over) return; over = true; clearTimeout(t1); clearTimeout(t2);
+    if (micRec !== r) return; micRec = null;
+    if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') micBlocked = true;
+    if (err === 'language-not-supported' && !micHr && !APPLE) micHr = true;
+    done(alts, alts.length ? '' : (err || 'no-speech'));
+  };
+  try {
+    r = new SR_API();
+    r.lang = APPLE || micHr ? 'hr-HR' : 'sr-RS';
+    r.interimResults = true; r.continuous = false; r.maxAlternatives = 5;
+    r.onresult = e => {
+      const all = Array.from(e.results);
+      alts = all.length === 1 ? Array.from(all[0]).map(a => a.transcript) : [all.map(x => x[0].transcript).join(' ')];
+      if (live) live(alts[0]);
+    };
+    r.onerror = e => { err = e.error; };
+    r.onend = finish;
+    micRec = r; r.start();
+    t1 = setTimeout(() => { try { r.stop(); } catch (e) {} t2 = setTimeout(finish, 2000); }, 12000);
+  } catch (e) { micRec = r; err = 'not-allowed'; finish(); }
+}
+/* Comparaison : on tolère les accents, le cyrillique, les chiffres et la variante « ije » (mlijeko = mleko). */
+const NUMS = { 0:'nula',1:'jedan',2:'dva',3:'tri',4:'četiri',5:'pet',6:'šest',7:'sedam',8:'osam',9:'devet',10:'deset',11:'jedanaest',12:'dvanaest',13:'trinaest',14:'četrnaest',15:'petnaest',16:'šesnaest',17:'sedamnaest',18:'osamnaest',19:'devetnaest',20:'dvadeset',30:'trideset',40:'četrdeset',50:'pedeset',100:'sto' };
+const softW = w => noDia(NUMS[w] || w).replace(/ije|je/g, 'e');
+function lcsMarks(want, got){
+  const n = want.length, m = got.length, L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = softW(want[i]) === softW(got[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const marks = new Array(n).fill(false); let i = 0, j = 0;
+  while (i < n && j < m){ if (softW(want[i]) === softW(got[j])){ marks[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return { marks, hits: L[0][0] };
+}
+function scoreSaid(heardList, sr, alts){
+  const opts = [...sr.split(' / '), ...(alts || [])];
+  let best = null;
+  for (const h of heardList) for (const o of opts){
+    const want = toks(o), got = toks(h); if (!want.length) continue;
+    const { marks, hits } = lcsMarks(want, got), joined = want.map(softW).join('') === got.map(softW).join('');
+    const ratio = joined ? 1 : hits / Math.max(want.length, got.length, 1);
+    if (!best || ratio > best.ratio) best = { ratio, heard: h, want, marks: joined ? want.map(() => true) : marks, ref: o };
+  }
+  if (!best) best = { ratio: 0, heard: heardList[0] || '', want: toks(sr), marks: toks(sr).map(() => false), ref: sr };
+  best.v = best.ratio === 1 ? 'ok' : best.ratio >= .65 ? 'close' : 'no';
+  return best;
+}
+function saidHtml(m){
+  const title = { ok: 'Bien dit !', close: 'Presque : une partie est passée', no: 'Je n’ai pas reconnu la phrase' }[m.v];
+  return `<div class="verdict ${m.v}">${title}<div class="diff">${m.want.map((w, i) => `<span class="w ${m.marks[i] ? 'ok' : 'no'}">${esc(shown(w))}</span>`).join(' ')}</div>
+    <div class="note">J’ai entendu : « ${esc(m.heard ? shown(cyrToLat(m.heard)) : '…')} »</div></div>`;
+}
+/* Lecture à voix haute avec vitesse et fin de lecture. */
+function say(text, rate, onend){
+  if (!('speechSynthesis' in window)){ toast('Ce navigateur ne sait pas lire à voix haute.'); return false; }
+  pickVoice();
+  try {
+    if (!voice && speechSynthesis.getVoices().length){ toast(NO_VOICE); return false; }
+    const u = new SpeechSynthesisUtterance(text.replace(/\s*\/\s*/g, ', ').replace(/…/g, ''));
+    if (voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'hr-HR';
+    u.rate = rate || .85; if (onend) u.onend = onend;
+    speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); return true;
+  } catch (e) { toast('La lecture audio n’a pas marché.'); return false; }
+}
+const noVoice = () => !('speechSynthesis' in window) || (!voice && speechSynthesis.getVoices().length > 0);
+
+/* Activité du jour : [phrases dites, phrases comprises à l'oreille]. */
+function acted(i){ const t = today(), a = (S.act && S.act[t]) || [0, 0]; a[i]++; S.act = S.act || {}; S.act[t] = a; for (const d of Object.keys(S.act)) if (+d < t - 60) delete S.act[d]; save(); }
+const DAY_GOAL = 5;
+
+/* Enregistrement pour se réécouter. */
+let TAPE = { rec: null, url: '', stream: null, on: false };
+function tapeClear(){
+  if (TAPE.rec && TAPE.on){ TAPE.rec.onstop = null; try { TAPE.rec.stop(); } catch (e) {} }
+  if (TAPE.stream) TAPE.stream.getTracks().forEach(t => t.stop());
+  if (TAPE.url) URL.revokeObjectURL(TAPE.url);
+  TAPE = { rec: null, url: '', stream: null, on: false };
+}
+async function tapeToggle(redraw){
+  if (TAPE.on){ TAPE.rec.stop(); return; }
+  tapeClear(); const mine = TAPE; stopHear();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (mine !== TAPE){ stream.getTracks().forEach(t => t.stop()); return; }
+    const chunks = [], rec = new MediaRecorder(stream);
+    TAPE.stream = stream; TAPE.rec = rec; TAPE.on = true;
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); TAPE.on = false; TAPE.url = URL.createObjectURL(new Blob(chunks, { type: rec.mimeType })); redraw(); };
+    rec.start(); redraw();
+    setTimeout(() => { if (mine === TAPE && TAPE.on) rec.stop(); }, 15000);
+  } catch (e) { micInfo = 'Je ne peux pas enregistrer ici : le micro est refusé ou indisponible.'; redraw(); }
+}
+
+/* Séries « Parler » et « Écouter ». */
+let ORAL = null;
+const ORAL_N = 10;
+function oralPool(){
+  const st = composeStats(), L = sentLevel(), seen = new Set();
+  let sents = [...st.full.map(r => r.s), ...SENTS.filter(s => SENT_LEVEL[s.cat] <= L)];
+  if (sents.length < ORAL_N) sents = sents.concat(st.one.map(r => r.s));
+  sents = sents.filter(s => { const k = plain(s.sr); if (seen.has(k)) return false; seen.add(k); return true; });
+  const K = knownSets();
+  let words = [...K.words].map(([sr, fr]) => ({ sr, fr, alts: [] })).filter(w => oneWord(w.sr));
+  if (words.length < 3) words = levelCards(LEVELS[0]).map(c => ({ sr: c.sr, fr: c.fr, alts: [] })).filter(w => oneWord(w.sr));
+  const w = shuffle(words).slice(0, 3);
+  return [...w, ...shuffle(sents).slice(0, ORAL_N - w.length)];
+}
+function oralItemReset(){
+  const O = ORAL; O.m = null; O.done = false; O.typed = ''; O.played = false; O.listening = false; micInfo = ''; tapeClear(); stopHear();
+  const it = O.list[O.i];
+  if (it && O.kind === 'listen') O.choices = shuffle([it.fr, ...shuffle([...new Set([...O.list, ...SENTS, ...levelCards(LEVELS[0])].filter(x => oneWord(x.sr) === oneWord(it.sr)).map(x => x.fr))].filter(f => f !== it.fr)).slice(0, 2)]);
+}
+function startOral(kind){
+  express = null; compose = null; lesson = null; theme = null; session = false; queue = []; cur = null;
+  ORAL = { kind, sub: (S.settings.oral || {})[kind] || (kind === 'speak' ? 'say' : 'sense'), list: oralPool(), i: 0, ok: 0 };
+  oralItemReset();
+  document.querySelectorAll('section[id^="v-"]').forEach(x => x.hidden = x.id !== 'v-review');
+  renderReview(); window.scrollTo(0, 0);
+}
+function stopOral(){ if (!ORAL) return; ORAL = null; stopHear(); tapeClear(); try { speechSynthesis.cancel(); } catch (e) {} document.body.classList.remove('focus'); }
+function oralJudge(m){ const O = ORAL; O.m = m; O.done = true; }
+function oralNext(){
+  const O = ORAL, good = O.m && O.m.v !== 'no';
+  if (good){ O.ok++; acted(O.kind === 'speak' ? 0 : 1); }
+  O.i++; oralItemReset(); renderReview();
+}
+function renderOral(v){
+  const O = ORAL, speaking = O.kind === 'speak';
+  if (O.i >= O.list.length){
+    const t = (S.act && S.act[today()]) || [0, 0];
+    v.innerHTML = `<div class="card done"><h2>${speaking ? 'Série parlée terminée' : 'Série d’écoute terminée'}</h2><div class="big">${O.ok}/${O.list.length}</div>
+      <p class="note">Aujourd’hui : ${t[0]} phrases dites, ${t[1]} comprises à l’oreille.</p>
+      <button class="btn" id="b-oagain">Encore une série</button><button class="link" id="b-oquit">Terminer</button></div>`;
+    $('#b-oagain').addEventListener('click', () => startOral(O.kind));
+    $('#b-oquit').addEventListener('click', () => { stopOral(); show('words'); });
+    return;
+  }
+  const it = O.list[O.i], pct = Math.round(O.i / O.list.length * 100);
+  const tabs = speaking ? [['say', 'Depuis le français'], ['read', 'Lire à voix haute']] : [['sense', 'Comprendre'], ['dict', 'Dictée']];
+  let prompt = '';
+  if (speaking) prompt = O.sub === 'say' ? `<div class="prompt sentence"><span>${esc(it.fr)}</span></div>` : `<div class="row"><div class="prompt sentence" style="flex:1;min-width:0">${srBlock(it.sr)}</div>${speakBtn()}</div>`;
+  else prompt = `<div class="listen"><button class="btn" id="b-play">${speakBtn().replace(/^<button[^>]*>|<\/button>$/g, '')} Écouter</button><button class="btn ghost" id="b-slow">Lentement</button></div>`;
+  let body = '', foot = '';
+  if (!O.done){
+    if (speaking){
+      if (canListen()){
+        foot = `<button class="btn mic${O.listening ? ' on' : ''}" id="b-mic">${MIC_SVG} ${O.listening ? 'J’écoute… touche pour arrêter' : 'Appuie et parle'}</button><p class="hint" id="o-live">${esc(micInfo)}</p>`;
+      } else {
+        const why = IOS_APP ? 'L’appli installée sur l’iPhone n’a pas le droit d’écouter toute seule (limite d’Apple). Touche la case, puis le micro du clavier (clavier croate, dictée activée), et dis la phrase.'
+          : (micInfo || 'Ce navigateur ne sait pas reconnaître la voix. Dicte avec le micro du clavier, ou ouvre l’appli dans Chrome, Edge ou Safari.');
+        body = `<p class="note" style="margin:0">${esc(why)}</p><textarea id="otyped" class="ans" rows="2" placeholder="Dicte ta phrase ici" autocomplete="off" spellcheck="false">${esc(O.typed)}</textarea>`;
+        foot = `<button class="btn" id="b-ocheck">Vérifier</button>`;
+      }
+      if (CAN_REC) foot += `<button class="btn ghost" id="b-tape">${TAPE.on ? '■ Arrêter l’enregistrement' : '● M’enregistrer pour me réécouter'}</button>${TAPE.url ? `<audio controls src="${TAPE.url}"></audio>` : ''}`;
+      foot += `<button class="link" id="b-oskip">Passer</button>`;
+    } else if (noVoice()){
+      body = `<div class="tip">${esc(NO_VOICE)}</div>`;
+      foot = `<button class="link" id="b-oskip">Passer</button>`;
+    } else if (O.sub === 'sense'){
+      foot = `<div class="choices one">${O.choices.map((c, i) => `<button class="btn ghost" data-c="${i}">${esc(c)}</button>`).join('')}</div>`;
+    } else {
+      body = `<input type="text" id="otyped" placeholder="Écris ce que tu entends" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(O.typed)}">`;
+      foot = `<button class="btn" id="b-ocheck">Vérifier</button>`;
+    }
+  } else {
+    const m = O.m;
+    const verdict = speaking ? saidHtml(m) : `<div class="verdict ${m.v}">${m.v === 'ok' ? 'Exact' : m.v === 'close' ? 'Presque' : 'Pas tout à fait'}${O.sub === 'dict' && m.v !== 'ok' ? `<div class="note">Tu as écrit : « ${esc(m.heard)} »</div>` : ''}</div>`;
+    body = `<div class="answer">${verdict}<div class="row"><div class="main" style="flex:1;min-width:0">${srBlock(it.sr)}</div>${speakBtn()}</div><div class="note">${esc(it.fr)}</div>
+      ${TAPE.url ? `<audio controls src="${TAPE.url}"></audio>` : ''}</div>`;
+    foot = `<button class="btn" id="b-onext">Suivant</button>${speaking && m.v !== 'ok' ? `<button class="link" id="b-oagain">Réessayer</button><button class="link" id="b-obon">Je l’avais bien dit</button>` : ''}`;
+  }
+  v.innerHTML = `<div class="lbar" style="margin-bottom:12px"><button class="link" id="b-oquit" aria-label="Arrêter">✕</button><div class="track"><i style="width:${pct}%"></i></div><span class="lname">${O.i + 1}/${O.list.length}</span></div>
+    <div class="card oral"><div class="seg">${tabs.map(([k, n]) => `<button data-sub="${k}" aria-selected="${O.sub === k}">${n}</button>`).join('')}</div>
+      <div class="meta"><span>${speaking ? (O.sub === 'say' ? 'Dis-le en serbe' : 'Lis à voix haute') : (O.sub === 'sense' ? 'Qu’est-ce que ça veut dire ?' : 'Écris ce que tu entends')}</span></div>
+      ${prompt}${body}<div class="ofoot">${foot}</div></div>`;
+  const redraw = () => { if (ORAL === O) renderReview(); };
+  const keep = () => { const f = $('#otyped'); if (f) O.typed = f.value; };
+  $('#b-oquit').addEventListener('click', () => { stopOral(); show('words'); });
+  v.querySelectorAll('[data-sub]').forEach(b => b.addEventListener('click', () => { O.sub = b.dataset.sub; S.settings.oral = { ...(S.settings.oral || {}), [O.kind]: O.sub }; save(); oralItemReset(); redraw(); }));
+  $('#b-speak')?.addEventListener('click', () => say(it.sr));
+  $('#b-play')?.addEventListener('click', () => say(it.sr));
+  $('#b-slow')?.addEventListener('click', () => say(it.sr, .55));
+  $('#b-oskip')?.addEventListener('click', () => { O.m = null; oralNext(); });
+  $('#b-mic')?.addEventListener('click', () => {
+    if (O.listening){ try { micRec.stop(); } catch (e) {} return; }
+    O.listening = true; micInfo = '';
+    const at = O.i;
+    hear((alts, err) => {
+      if (ORAL !== O || O.i !== at) return;
+      O.listening = false;
+      if (err) micInfo = MIC_ERR[err] || 'La reconnaissance vocale n’a pas marché. Réessaie.';
+      else oralJudge(scoreSaid(alts, it.sr, it.alts));
+      redraw();
+    }, t => { const p = $('#o-live'); if (p) p.textContent = t; });
+    redraw();
+  });
+  $('#b-tape')?.addEventListener('click', () => { keep(); tapeToggle(redraw); });
+  const checkTyped = () => { keep(); if (!O.typed.trim()) return; oralJudge(scoreSaid([O.typed], it.sr, it.alts)); redraw(); };
+  $('#b-ocheck')?.addEventListener('click', checkTyped);
+  $('#otyped')?.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); checkTyped(); } });
+  v.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { const good = O.choices[+b.dataset.c] === it.fr; oralJudge({ v: good ? 'ok' : 'no', heard: '' }); redraw(); }));
+  $('#b-onext')?.addEventListener('click', oralNext);
+  $('#b-oagain')?.addEventListener('click', () => { O.m = null; O.done = false; O.typed = ''; micInfo = ''; redraw(); });
+  $('#b-obon')?.addEventListener('click', () => { O.m = { ...O.m, v: 'ok' }; oralNext(); });
+  if (!speaking && !O.done && !O.played && !noVoice()){ O.played = true; say(it.sr); }
+}
+
+/* Micro sur les cartes « français → serbe » déjà existantes. */
+let cardSaid = null;
+function micify(){
+  if (cardSaid && cardSaid.key !== cur) cardSaid = null;
+  const v = $('#v-review');
+  if (cardSaid && revealed){
+    const a = v.querySelector('.answer');
+    if (a && !a.querySelector('.said')){ a.querySelector(':scope > .verdict')?.remove(); a.insertAdjacentHTML('afterbegin', `<div class="said">${saidHtml(cardSaid.m)}</div>`); }
+  }
+  if (!canListen() || v.querySelector('#b-cardmic')) return;
+  let target = null, alts = [], field = null;
+  if (compose && compose.kind === 'trad' && compose.step === 'trad' && !compose.revealed && compose.dirs[compose.i] === 'fs'){ field = v.querySelector('#ctyped'); }
+  else if (cur && !revealed && !compose){
+    if (modeOf(cur) === 'words'){ const [sr, d] = cur.split('::'); if (d === 'fs'){ target = sr; field = v.querySelector('#typed'); } }
+    else if (modeOf(cur) === 'themes' && TH_BY[cur.split('::')[0]]) target = TH_BY[cur.split('::')[0]].sr;
+  }
+  const anchor = field || (target && v.querySelector('#b-reveal'));
+  if (!anchor) return;
+  anchor.insertAdjacentHTML(field ? 'afterend' : 'beforebegin', `<button class="btn ghost mic" id="b-cardmic">${MIC_SVG} Le dire</button>`);
+  const btn = v.querySelector('#b-cardmic'), key = cur;
+  btn.addEventListener('click', () => {
+    if (btn.classList.contains('on')){ try { micRec.stop(); } catch (e) {} return; }
+    btn.classList.add('on'); btn.innerHTML = MIC_SVG + ' J’écoute…';
+    hear((list, err) => {
+      if (!btn.isConnected) return;
+      btn.classList.remove('on'); btn.innerHTML = MIC_SVG + ' Le dire';
+      if (err){ toast(MIC_ERR[err] || 'La reconnaissance vocale n’a pas marché.'); if (!canListen()) btn.remove(); return; }
+      if (!target){ field.value = (field.value ? field.value + ' ' : '') + cyrToLat(list[0]); field.dispatchEvent(new Event('input')); return; }
+      const m = scoreSaid(list, target, alts);
+      cardSaid = { key, m };
+      if (m.v === 'ok') acted(0);
+      if (field) field.value = m.v === 'ok' ? target.split(' / ')[0] : cyrToLat(m.heard);
+      reveal();
+    });
+  });
+}
+
+/* Les cas : une règle courte, des exemples, puis des phrases à trous. */
+const CASES = [
+  { t: 'L’accusatif : ce qu’on fait, et où on va', cats: ['Complément d’objet', 'Direction (où on va)'],
+    rule: 'Pour le complément d’objet (je bois <b>quoi</b> ?) et pour la destination (je vais <b>où</b> ?) après <b>u</b> ou <b>na</b>.',
+    rows: [['Féminin', '-a → -u', 'kafa → kafu'], ['Masculin (personne, animal)', '+ a', 'brat → brata'], ['Masculin (chose)', 'ne change pas', 'film → film'], ['Neutre', 'ne change pas', 'pivo → pivo']],
+    ex: [['Pijem kafu.', 'Je bois du café.'], ['Vidim brata.', 'Je vois mon frère.'], ['Idem u školu.', 'Je vais à l’école.']] },
+  { t: 'Le locatif : où on est, de quoi on parle', cats: ['Lieu (où on est)'],
+    rule: 'Après <b>u</b> et <b>na</b> quand on ne bouge pas, et après <b>o</b> (au sujet de).',
+    rows: [['Masculin et neutre', '-u', 'grad → u gradu'], ['Féminin', '-i', 'škola → u školi'], ['Noms en -ska', '-oj', 'Francuska → u Francuskoj']],
+    ex: [['Živim u Beogradu.', 'J’habite à Belgrade.'], ['Deca su u školi.', 'Les enfants sont à l’école.'], ['Pričamo o filmu.', 'Nous parlons du film.']] },
+  { t: 'Le génitif : de, chez, sans, les quantités', cats: ['De, chez, sans'],
+    rule: 'Après <b>od, iz, do, kod, bez, blizu, posle, pre</b>, après les quantités et après <b>nemam</b>.',
+    rows: [['Masculin et neutre', '-a', 'šećer → bez šećera'], ['Féminin', '-e', 'voda → čaša vode']],
+    ex: [['Idem kod bake.', 'Je vais chez mamie.'], ['Ja sam iz Francuske.', 'Je viens de France.'], ['Nemam vremena.', 'Je n’ai pas le temps.']] },
+  { t: 'Le datif : à qui', cats: ['À quelqu’un'],
+    rule: 'La personne <b>à qui</b> on donne, écrit ou parle. Mêmes terminaisons que le locatif.',
+    rows: [['Masculin', '-u', 'brat → bratu'], ['Féminin', '-i', 'mama → mami'], ['Petits mots', 'mi, ti, mu, joj, nam, vam, im', 'Daj mi ruku.']],
+    ex: [['Pišem mami.', 'J’écris à maman.'], ['Dajem knjigu bratu.', 'Je donne le livre à mon frère.'], ['Sviđa mi se.', 'Ça me plaît.']] },
+  { t: 'L’instrumental : avec', cats: ['Avec'],
+    rule: '<b>Sa</b> (ou <b>s</b>) pour « avec quelqu’un ou quelque chose ». Pour un moyen de transport, sans <b>sa</b>.',
+    rows: [['Masculin et neutre', '-om (parfois -em)', 'brat → sa bratom'], ['Féminin', '-om', 'sestra → sa sestrom'], ['Pluriel', '-ima, -ama', 'sa roditeljima']],
+    ex: [['Kafa sa mlekom.', 'Un café au lait.'], ['Idem autobusom.', 'J’y vais en bus.'], ['Pričam sa sestrom.', 'Je parle avec ma sœur.']] }
+];
+const caseKeys = c => { const cats = c.cats.map(x => x.replace('’', "'")); return GRAM.filter(g => cats.includes(g.cat) || c.cats.includes(g.cat)).map(g => 'g:' + g.full); };
+function startCase(n){
+  const all = caseKeys(CASES[n]), rank = k => { const it = S.items[k]; return !it ? 1 : it.due <= today() ? 0 : 2; };
+  const q = shuffle(all).sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+  compose = null; lesson = null; theme = null; session = false;
+  express = { only: 'gram', back: 'method', total: q.length, missed: new Set(), training: true };
+  queue = q; document.body.classList.add('focus');
+  document.querySelectorAll('section[id^="v-"]').forEach(x => x.hidden = x.id !== 'v-review'); $('#counts').hidden = true;
+  next(); window.scrollTo(0, 0);
+}
+function buildCases(){
+  const host = document.querySelector('#v-method .card');
+  if (!host || $('#cases')) return;
+  host.insertAdjacentHTML('afterend', `<div class="card" id="cases"><h2>Les cas, un par un</h2>
+    <p class="note" style="margin:0">En serbe, la fin du mot change selon son rôle. La forme du dictionnaire est le nominatif (le sujet). Pour appeler quelqu’un : <i>brate! mama! sine!</i></p>
+    ${CASES.map((c, n) => `<details class="case"><summary>${c.t}</summary><p>${c.rule}</p>
+      <table>${c.rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td><td><b>${r[2]}</b></td></tr>`).join('')}</table>
+      ${c.ex.map(([sr, fr]) => `<div class="ex"><b>${esc(sr)}</b><span>${esc(toCyr(sr))}</span><small>${esc(fr)}</small></div>`).join('')}
+      <button class="btn" data-case="${n}">M’entraîner : ${Math.min(8, caseKeys(c).length)} phrases</button></details>`).join('')}
+  </div>`);
+  $('#cases').querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => startCase(+b.dataset.case)));
+}
+
+/* Plan du jour : les quatre choses à faire pour progresser vite. */
+function planHtml(){
+  const t = today(), a = (S.act && S.act[t]) || [0, 0], due = expressDue().length, done = (S.log[t] || [0])[0] > 0 && !due;
+  const rows = [
+    ['b-pl-rev', 'Réviser', due ? due + ' carte' + (due > 1 ? 's' : '') + ' à revoir' : done ? 'Fait' : 'Apprendre des cartes', done],
+    ['b-pl-read', 'Lire un texte', 'Un texte nouveau, à ton niveau', Object.values(S.read || {}).includes(t)],
+    ['b-pl-listen', 'Écouter', Math.min(a[1], DAY_GOAL) + '/' + DAY_GOAL + ' phrases comprises', a[1] >= DAY_GOAL],
+    ['b-pl-speak', 'Parler', Math.min(a[0], DAY_GOAL) + '/' + DAY_GOAL + ' phrases dites', a[0] >= DAY_GOAL]
+  ];
+  return `<div class="plan"><h2 class="section">Aujourd’hui<span class="note">${rows.filter(r => r[3]).length}/4</span></h2><div class="menus">${rows.map(([id, ti, sub, ok]) => `<button class="menu${ok ? ' did' : ''}" id="${id}"><span><b>${ok ? '✓ ' : ''}${ti}</b><small>${sub}</small></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`).join('')}</div></div>`;
+}
+
+/* Écouter un texte entier, passage par passage (lire en écoutant). */
+let PLAY = null;
+function playStop(){ if (!PLAY) return; PLAY = null; try { speechSynthesis.cancel(); } catch (e) {} playPaint(); }
+function playPaint(){
+  const paras = document.querySelectorAll('#v-read .rpara, #v-read .bub');
+  paras.forEach((el, i) => el.classList.toggle('playing', !!PLAY && PLAY.i === i));
+  const b = $('#rd-play'); if (b) b.textContent = PLAY ? '■ Arrêter la lecture' : '▶ Écouter tout le texte';
+}
+function playStep(P){
+  if (PLAY !== P) return;
+  const t = READS.find(x => x.id === P.id);
+  if (!t || RD !== P.id || $('#v-read').hidden || P.i >= t.p.length){ playStop(); return; }
+  playPaint();
+  document.querySelectorAll('#v-read .rpara, #v-read .bub')[P.i]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  if (!say(t.p[P.i].map(([toks]) => toks.map(x => x[0]).join(' ')).join(' '), .85, () => { if (PLAY === P){ P.i++; playStep(P); } })) playStop();
+}
+function readExtras(){
+  if (!RD){ playStop(); return; }
+  const card = document.querySelector('#v-read .card.rd'); if (!card || $('#rd-play')) return;
+  card.querySelector('.note').insertAdjacentHTML('afterend', '<button class="btn ghost" id="rd-play"></button>');
+  $('#rd-play').addEventListener('click', () => { if (PLAY) playStop(); else { PLAY = { id: RD, i: 0 }; playStep(PLAY); } });
+  if (PLAY && PLAY.id !== RD) playStop(); else playPaint();
+}
+
+/* Branchements. */
+const baseReview = renderReview, baseShow = show, basePath = renderPath, baseRead = renderRead, baseStart = startExpress;
+renderReview = function(){
+  if (ORAL){ saveSpot(); $('#counts').hidden = true; document.body.classList.add('focus'); renderOral($('#v-review')); return; }
+  baseReview(); micify();
+};
+show = function(view){ stopOral(); stopHear(); playStop(); cardSaid = null; baseShow(view); };
+startExpress = function(only){ stopOral(); baseStart(only); };
+renderRead = function(){ baseRead(); readExtras(); };
+renderPath = function(v){
+  basePath(v);
+  v.querySelector('.hero')?.insertAdjacentHTML('afterend', planHtml());
+  $('#b-pl-rev')?.addEventListener('click', () => startExpress());
+  $('#b-pl-read')?.addEventListener('click', () => { RD = null; show('read'); window.scrollTo(0, 0); });
+  $('#b-pl-listen')?.addEventListener('click', () => startOral('listen'));
+  $('#b-pl-speak')?.addEventListener('click', () => startOral('speak'));
+};
+buildCases();
+
 const SYNC = { ref: null, ready: false, busy: false, again: false, timer: 0, state: 'local', at: 0 };
 function stable(v){ return Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v ?? null); }
 function body(p){ const { savedAt, ...rest } = p; return stable(rest); }
@@ -3657,6 +4102,7 @@ function mergeRemote(p){
   if ((p.newDay ?? -1) > S.newDay){ S.newDay = p.newDay; S.newCounts = { ...S.newCounts, ...(p.newCounts || {}) }; ch = true; }
   else if (p.newDay === S.newDay) for (const [m, n] of Object.entries(p.newCounts || {})) if (n > (S.newCounts[m] || 0)){ S.newCounts[m] = n; ch = true; }
   for (const [k, v] of Object.entries(p.read || {})) if (!S.read[k]){ S.read[k] = v; ch = true; }
+  for (const [d, v] of Object.entries(p.act || {})){ const a = (S.act = S.act || {})[d] || [0, 0], m = [Math.max(a[0], v[0]), Math.max(a[1], v[1])]; if (m[0] !== a[0] || m[1] !== a[1]){ S.act[d] = m; ch = true; } }
   if (p.conj){
     const c = cjState();
     for (const [k, v] of Object.entries(p.conj.lessons || {})) if ((c.lessons[k] || 0) < v){ c.lessons[k] = v; ch = true; }
