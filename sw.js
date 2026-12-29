@@ -1,4 +1,4 @@
-const CACHE = 'serbe-8c4f588b77';
+const CACHE = 'serbe-4d1f161a76';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('serbe-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

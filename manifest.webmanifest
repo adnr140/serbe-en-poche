@@ -1,6 +1,6 @@
 {
- "name": "Serbe en poche",
- "short_name": "Serbe",
+ "name": "\u0421\u0440\u043f\u0441\u043a\u0438 \u0443 \u045f\u0435\u043f\u0443",
+ "short_name": "\u0421\u0440\u043f\u0441\u043a\u0438",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
