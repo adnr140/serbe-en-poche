@@ -1,4 +1,4 @@
-# Serbe en poche
+# Српски у џепу (Serbe en poche)
 
 Flashcards de serbe qui marchent hors ligne.
 
