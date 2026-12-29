@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Српски">
 <meta name="theme-color" content="#f4f6fb">
+<script>window.ASR_OK = true;</script>
 
 <meta name="claude:search" content="Српски у џепу (Serbe en poche) : application de flashcards pour apprendre le serbe hors ligne : un parcours par paliers comme dans Duolingo, 47 thèmes illustrés avec des icônes 3D (maison, cuisine, plage, ville, animaux, mots les plus fréquents, santé, courses, restaurant, travail, fêtes), près de 100 verbes conjugués, 11 leçons express sur les règles de conjugaison, un test noté et des textes à lire du A1 au C1 en latin ou en cyrillique, et des phrases à composer. Répétition espacée à la manière d'Anki, latin et cyrillique.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -452,6 +453,8 @@ nav button:active svg{transform:scale(.88)}
 .case .btn{margin-top:10px}
 .plan{display:flex;flex-direction:column;gap:10px}
 .plan .section{margin-bottom:2px}
+.asr-card p{margin:6px 0 10px}
+.asr-card .btn{width:100%}
 </style>
 
 <div class="wrap">
@@ -1520,7 +1523,7 @@ function toast(msg){
   el.textContent = msg; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 7000);
 }
 const NO_VOICE = 'Pas de voix serbe ou croate sur cet appareil. Sur iPhone : Réglages > Accessibilité > Contenu énoncé > Voix > Croate, puis télécharge la voix.';
-function speak(text){
+function speakTTS(text){
   if (!('speechSynthesis' in window)){ toast('Ce navigateur ne sait pas lire à voix haute.'); return; }
   if (Date.now() - lastSpoken < 350) return; lastSpoken = Date.now();
   pickVoice();
@@ -2999,7 +3002,7 @@ function reveal(){
   typed = $('#typed')?.value || '';
   typedForms = [0, 1, 2, 3, 4, 5].map(i => $('#c' + i)?.value || '');
   revealed = true; renderReview();
-  if (S.settings.audio !== false && voice) $('#b-speak')?.click();
+  if (S.settings.audio !== false && hasVoice()) $('#b-speak')?.click();
 }
 
 /* Thèmes : une fiche illustrée par thème, puis des cartes à retourner (même répétition espacée que le reste). */
@@ -3144,7 +3147,7 @@ function renderGram(v){
     html += good ? gradesHtml(it) : `<div class="grades" style="grid-template-columns:1fr"><button data-g="0">Continuer<small>revient dans un instant</small></button></div>`;
   }
   v.innerHTML = html + '</div>';
-  v.querySelectorAll('.choices button').forEach(b => b.addEventListener('click', () => { typed = gramOpts[+b.dataset.o]; revealed = true; renderReview(); if (S.settings.audio !== false && voice) speak(g.full); }));
+  v.querySelectorAll('.choices button').forEach(b => b.addEventListener('click', () => { typed = gramOpts[+b.dataset.o]; revealed = true; renderReview(); if (S.settings.audio !== false && hasVoice()) speak(g.full); }));
   $('#b-reveal')?.addEventListener('click', reveal);
   $('#typed')?.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); reveal(); } });
 }
@@ -3488,7 +3491,7 @@ function cjAnswer(txt){
   CJ.answered = vd; CJ.typed = txt; CJ.res.push({ q, ok: vd !== 'no', typed: txt });
   logReview(today(), vd !== 'no'); save();
   renderReview();
-  if (S.settings.audio !== false && voice) speak(q.ans);
+  if (S.settings.audio !== false && hasVoice()) speak(q.ans);
 }
 function cjNext(){
   CJ.i++; CJ.answered = null; CJ.typed = '';
@@ -3684,7 +3687,7 @@ let micBlocked = false, micHr = false, micRec = null, micInfo = '';
 let DICT = null, dictLang = 'sr', dictBad = false;
 try { window.claude?.use?.('dictation').then(d => { DICT = d; }, () => {}); } catch (e) {}
 const useDict = () => !!DICT && !dictBad;
-const canListen = () => useDict() || (!!SR_API && !IOS_APP && !micBlocked);
+const canListen = () => useDict() || (!!SR_API && !IOS_APP && !micBlocked) || (ASR.on && !micBlocked);
 const MIC_SVG = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const MIC_ERR = {
   'not-allowed': 'Le micro est refusé, ou indisponible ici. Autorise-le dans le navigateur, ou dicte avec le micro du clavier.',
@@ -3692,6 +3695,8 @@ const MIC_ERR = {
   'audio-capture': 'Aucun micro trouvé sur cet appareil.',
   'no-speech': 'Je n’ai rien entendu. Réessaie en parlant un peu plus fort.',
   'network': 'La reconnaissance vocale a besoin d’internet.',
+  'asr-load': 'Le modèle n’a pas pu se charger. Vérifie la connexion, puis réessaie.',
+  'asr': 'La reconnaissance n’a pas marché. Réessaie.',
   'language-not-supported': 'Le serbe n’est pas reconnu ici. Touche à nouveau le micro : je passe en croate, qui se prononce pareil.'
 };
 function stopHear(){ const r = micRec; micRec = null; if (r){ try { r.onend = r.onerror = r.onresult = null; r.abort(); } catch (e) {} } }
@@ -3720,8 +3725,9 @@ function hearDict(done, live){
 }
 function hear(done, live){
   stopHear();
-  try { speechSynthesis.cancel(); } catch (e) {}
+  stopVoice();
   if (useDict()) return hearDict(done, live);
+  if (ASR.on) return hearLocal(done, live);
   let r, alts = [], err = '', over = false, t1, t2;
   const finish = () => {
     if (over) return; over = true; clearTimeout(t1); clearTimeout(t2);
@@ -3774,7 +3780,7 @@ function saidHtml(m){
     <div class="note">J’ai entendu : « ${esc(m.heard ? shown(cyrToLat(m.heard)) : '…')} »</div></div>`;
 }
 /* Lecture à voix haute avec vitesse et fin de lecture. */
-function say(text, rate, onend){
+function sayTTS(text, rate, onend){
   if (!('speechSynthesis' in window)){ toast('Ce navigateur ne sait pas lire à voix haute.'); return false; }
   pickVoice();
   try {
@@ -3785,7 +3791,7 @@ function say(text, rate, onend){
     speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u); return true;
   } catch (e) { toast('La lecture audio n’a pas marché.'); return false; }
 }
-const noVoice = () => !('speechSynthesis' in window) || (!voice && speechSynthesis.getVoices().length > 0);
+const noTTS = () => !('speechSynthesis' in window) || (!voice && speechSynthesis.getVoices().length > 0);
 
 /* Activité du jour : [phrases dites, phrases comprises à l'oreille]. */
 function acted(i){ const t = today(), a = (S.act && S.act[t]) || [0, 0]; a[i]++; S.act = S.act || {}; S.act[t] = a; for (const d of Object.keys(S.act)) if (+d < t - 60) delete S.act[d]; save(); }
@@ -3840,7 +3846,7 @@ function startOral(kind){
   document.querySelectorAll('section[id^="v-"]').forEach(x => x.hidden = x.id !== 'v-review');
   renderReview(); window.scrollTo(0, 0);
 }
-function stopOral(){ if (!ORAL) return; ORAL = null; stopHear(); tapeClear(); try { speechSynthesis.cancel(); } catch (e) {} document.body.classList.remove('focus'); }
+function stopOral(){ if (!ORAL) return; ORAL = null; stopHear(); tapeClear(); stopVoice(); document.body.classList.remove('focus'); }
 function oralJudge(m){ const O = ORAL; O.m = m; O.done = true; }
 function oralNext(){
   const O = ORAL, good = O.m && O.m.v !== 'no';
@@ -3871,7 +3877,7 @@ function renderOral(v){
       } else {
         const why = IOS_APP ? 'L’appli installée sur l’iPhone n’a pas le droit d’écouter toute seule (limite d’Apple). Touche la case, puis le micro du clavier (clavier croate, dictée activée), et dis la phrase.'
           : (micInfo || 'Ce navigateur ne sait pas reconnaître la voix. Dicte avec le micro du clavier, ou ouvre l’appli dans Chrome, Edge ou Safari.');
-        body = `<p class="note" style="margin:0">${esc(why)}</p><textarea id="otyped" class="ans" rows="2" placeholder="Dicte ta phrase ici" autocomplete="off" spellcheck="false">${esc(O.typed)}</textarea>`;
+        body = `${asrCard()}<p class="note" style="margin:0">${esc(ASR_HERE ? 'Sans le modèle, tu peux dicter avec le micro du clavier.' : why)}</p><textarea id="otyped" class="ans" rows="2" placeholder="Dicte ta phrase ici" autocomplete="off" spellcheck="false">${esc(O.typed)}</textarea>`;
         foot = `<button class="btn" id="b-ocheck">Vérifier</button>`;
       }
       if (CAN_REC) foot += `<button class="btn ghost" id="b-tape">${TAPE.on ? '■ Arrêter l’enregistrement' : '● M’enregistrer pour me réécouter'}</button>${TAPE.url ? `<audio controls src="${TAPE.url}"></audio>` : ''}`;
@@ -4025,7 +4031,7 @@ function planHtml(){
 
 /* Écouter un texte entier, passage par passage (lire en écoutant). */
 let PLAY = null;
-function playStop(){ if (!PLAY) return; PLAY = null; try { speechSynthesis.cancel(); } catch (e) {} playPaint(); }
+function playStop(){ if (!PLAY) return; PLAY = null; stopVoice(); playPaint(); }
 function playPaint(){
   const paras = document.querySelectorAll('#v-read .rpara, #v-read .bub');
   paras.forEach((el, i) => el.classList.toggle('playing', !!PLAY && PLAY.i === i));
@@ -4065,6 +4071,170 @@ renderPath = function(v){
   $('#b-pl-speak')?.addEventListener('click', () => startOral('speak'));
 };
 buildCases();
+
+/* Voix enregistrées : des sons préparés à l'avance, rangés en paquets. Sinon, voix de l'appareil. */
+const VX_BASE = 'audio/v1/';
+const SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
+let vxIndex = null, vxTicket = 0;
+const vxEl = new Audio(), vxPacks = new Map();
+const vxKey = s => s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean).join(' ');
+const vxHash = k => { let x = 2166136261; for (let i = 0; i < k.length; i++) x = Math.imul(x ^ k.charCodeAt(i), 16777619) >>> 0; return x.toString(16).padStart(8, '0'); };
+const vxFind = text => vxIndex && vxIndex.i[vxHash(vxKey(text))];
+function vxPack(name){
+  let p = vxPacks.get(name);
+  if (!p){
+    p = fetch(VX_BASE + name + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+    p.catch(() => vxPacks.delete(name));
+    vxPacks.set(name, p);
+    if (vxPacks.size > 24) vxPacks.delete(vxPacks.keys().next().value);
+  }
+  return p;
+}
+function vxStop(){ vxTicket++; vxEl.onended = vxEl.onerror = null; try { vxEl.pause(); } catch (e) {} }
+function stopVoice(){ vxStop(); try { speechSynthesis.cancel(); } catch (e) {} }
+/* Joue le son enregistré s'il existe (et renvoie true), avec repli sur la voix de l'appareil. */
+function vxPlay(text, rate, onend){
+  const e = vxFind(text);
+  if (!e) return false;
+  stopVoice();
+  const me = vxTicket;
+  let fell = false;
+  const fallback = () => { if (me !== vxTicket || fell) return; fell = true; if (!sayTTS(text, rate, onend) && onend) onend(); };
+  vxPack(vxIndex.packs[e[0]]).then(buf => {
+    if (me !== vxTicket) return;
+    if (vxEl.src.startsWith('blob:')) URL.revokeObjectURL(vxEl.src);
+    vxEl.src = URL.createObjectURL(new Blob([buf.slice(e[1], e[1] + e[2])], { type: 'audio/mpeg' }));
+    vxEl.defaultPlaybackRate = vxEl.playbackRate = rate && rate < .8 ? .7 : 1;
+    vxEl.onended = () => { vxEl.onended = null; if (me === vxTicket && onend) onend(); };
+    vxEl.onerror = fallback;
+    const p = vxEl.play(); if (p) p.catch(fallback);
+  }, fallback);
+  return true;
+}
+function speak(text){
+  if (!vxFind(text)){ vxStop(); return speakTTS(text); }
+  if (Date.now() - lastSpoken < 350) return; lastSpoken = Date.now();
+  vxPlay(text, 1);
+}
+function say(text, rate, onend){
+  if (vxPlay(text, rate, onend)) return true;
+  vxStop();
+  return sayTTS(text, rate, onend);
+}
+const hasVoice = () => !!vxIndex || !!voice;
+const noVoice = () => !vxIndex && noTTS();
+/* iPhone : un premier geste autorise ensuite la lecture automatique. */
+document.addEventListener('pointerdown', function unlock(){
+  document.removeEventListener('pointerdown', unlock, true);
+  if (vxEl.paused && !vxEl.getAttribute('src')){ vxEl.src = SILENT; const p = vxEl.play(); if (p) p.catch(() => {}); }
+}, true);
+fetch(VX_BASE + 'index.json').then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return;
+  vxIndex = j;
+  /* Les mots et phrases à apprendre sont gardés pour le hors-connexion. */
+  if (navigator.serviceWorker) setTimeout(async () => { for (const n of ['index.json', ...j.packs.filter(p => p[0] === 'e').map(p => p + '.bin')]) { try { await fetch(VX_BASE + n).then(r => r.arrayBuffer()); } catch (e) { break; } } }, 4000);
+}).catch(() => {});
+
+/* Reconnaissance sur le téléphone : un petit modèle Whisper serbe, téléchargé une fois,
+   quand le navigateur ne sait pas écouter (appli installée sur l'iPhone). La voix ne quitte pas l'appareil. */
+const ASR_HERE = !!window.ASR_OK && CAN_REC && !!window.Worker && (IOS_APP || !SR_API);
+const ASR = { on: false, ready: null, worker: null, pct: 0, loading: false, error: '', job: null };
+/* « asr-busy » reste posé si la page a été rechargée en plein travail (mémoire insuffisante sur certains iPhone). */
+try {
+  ASR.crashed = ASR_HERE && localStorage.getItem('asr-busy') === '1';
+  if (ASR.crashed){ localStorage.removeItem('asr-busy'); localStorage.removeItem('asr-on'); }
+  ASR.on = ASR_HERE && localStorage.getItem('asr-on') === '1';
+} catch (e) {}
+const asrBusy = v => { try { v ? localStorage.setItem('asr-busy', '1') : localStorage.removeItem('asr-busy'); } catch (e) {} };
+addEventListener('pagehide', () => asrBusy(false));
+const asrStore = v => { try { v ? localStorage.setItem('asr-on', '1') : localStorage.removeItem('asr-on'); } catch (e) {} };
+function asrDrop(){ if (ASR.worker){ ASR.worker.terminate(); ASR.worker = null; } ASR.ready = null; ASR.loading = false; if (ASR.job){ const j = ASR.job; ASR.job = null; j.no(new Error('arrêt')); } }
+function asrLoad(){
+  if (ASR.ready) return ASR.ready;
+  ASR.loading = true; ASR.error = ''; ASR.pct = 0; asrBusy(true);
+  const files = {};
+  ASR.ready = new Promise((yes, no) => {
+    const w = ASR.worker = new Worker('asr-worker.js', { type: 'module' });
+    const fail = msg => { asrBusy(false); asrDrop(); ASR.error = msg || 'échec'; no(new Error(ASR.error)); asrPaint(); };
+    w.onerror = e => fail(e.message);
+    w.onmessage = ({ data: d }) => {
+      if (d.type === 'progress'){
+        files[d.file] = [d.loaded, d.total];
+        /* Modèle : environ 80 Mo ; le pourcentage reste prudent tant que tous les fichiers ne sont pas annoncés. */
+        const all = Object.values(files), got = all.reduce((a, x) => a + x[0], 0), tot = Math.max(all.reduce((a, x) => a + x[1], 0), 78e6);
+        ASR.pct = Math.min(99, Math.round(got / tot * 100)); asrPaint();
+      } else if (d.type === 'ready'){ ASR.loading = false; ASR.on = true; ASR.crashed = false; asrStore(true); asrBusy(false); yes(); asrPaint(); }
+      else if (d.type === 'loaderror') fail(d.message);
+      else if (ASR.job){ const j = ASR.job; ASR.job = null; asrBusy(false); d.type === 'text' ? j.yes(d.text) : j.no(new Error(d.message)); }
+    };
+    w.postMessage({ type: 'load' });
+  });
+  ASR.ready.catch(() => {});
+  return ASR.ready;
+}
+const asrRun = audio => new Promise((yes, no) => { asrBusy(true); ASR.job = { yes, no }; ASR.worker.postMessage({ type: 'run', audio }, [audio.buffer]); });
+function asrCard(){
+  if (!ASR_HERE || ASR.on) return '';
+  return `<div class="tip asr-card"><b>Faire écouter l’appli</b><p>Un modèle de reconnaissance serbe s’installe sur ton téléphone (environ 110 Mo, une seule fois, en Wi-Fi). Ta voix ne quitte pas le téléphone.</p>
+    <button class="btn" data-asr ${ASR.loading ? 'disabled' : ''}>${ASR.loading ? 'Téléchargement… ' + ASR.pct + ' %' : 'Activer le micro'}</button>
+    ${ASR.crashed ? '<p class="note">La dernière fois, la page s’est rechargée pendant la reconnaissance : ton téléphone a peut-être manqué de mémoire. Ferme d’autres applis avant de réessayer.</p>' : ''}
+    ${ASR.error ? '<p class="note">Le téléchargement a échoué. Vérifie la connexion et réessaie.</p>' : ''}</div>`;
+}
+function asrPaint(){
+  document.querySelectorAll('[data-asr]').forEach(b => { b.disabled = ASR.loading; b.textContent = ASR.loading ? 'Téléchargement… ' + ASR.pct + ' %' : 'Activer le micro'; });
+  if (!ASR.loading && ORAL && !$('#v-review').hidden) renderReview();
+}
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-asr]') && !ASR.loading){ asrLoad(); asrPaint(); } });
+
+/* Enregistre jusqu'au silence, puis transcrit sur le téléphone. */
+function hearLocal(done, live){
+  const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC();
+  let stream = null, rec = null, timer = 0, over = false, spoke = false, me;
+  const clean = () => { clearInterval(timer); if (stream) stream.getTracks().forEach(t => t.stop()); };
+  const finish = (list, err) => { if (over) return; over = true; clean(); ctx.close().catch(() => {}); if (micRec !== me) return; micRec = null; done(list, err); };
+  me = micRec = {
+    stop(){ if (rec && rec.state === 'recording') rec.stop(); },
+    abort(){ over = true; clean(); try { if (rec && rec.state === 'recording') rec.stop(); } catch (e) {} ctx.close().catch(() => {}); }
+  };
+  asrLoad().catch(() => {});
+  ctx.resume().catch(() => {});
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(s => {
+    stream = s;
+    if (over) return clean();
+    const an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(s).connect(an);
+    const buf = new Float32Array(an.fftSize), chunks = [];
+    rec = new MediaRecorder(s);
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      clearInterval(timer);
+      if (over) return;
+      stream.getTracks().forEach(t => t.stop());
+      try {
+        if (live) live(ASR.loading ? 'Je prépare le modèle… ' + ASR.pct + ' %' : 'Je réfléchis…');
+        const raw = await new Blob(chunks, { type: rec.mimeType }).arrayBuffer();
+        const sound = await new Promise((yes, no) => ctx.decodeAudioData(raw, yes, no));
+        const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(sound.duration * 16000)), 16000);
+        const src = off.createBufferSource(); src.buffer = sound; src.connect(off.destination); src.start();
+        const pcm = (await off.startRendering()).getChannelData(0).slice();
+        if (!pcm.some(x => Math.abs(x) > .02)) return finish([], 'no-speech');
+        await asrLoad();
+        if (over) return;
+        const text = (await asrRun(pcm)).trim();
+        finish(text ? [text] : [], text ? '' : 'no-speech');
+      } catch (e) { finish([], ASR.error ? 'asr-load' : 'asr'); }
+    };
+    rec.start();
+    if (live) live('Parle…');
+    const t0 = Date.now(); let quiet = 0, floor = .006;
+    timer = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length), t = Date.now() - t0;
+      if (t < 250) floor = Math.min(.03, Math.max(floor, rms));
+      if (rms > Math.max(.015, floor * 2.5)){ spoke = true; quiet = 0; } else quiet += 100;
+      if ((spoke && quiet >= 1300) || (!spoke && t > 6000) || t > 11000) me.stop();
+    }, 100);
+  }).catch(() => { micBlocked = true; finish([], 'not-allowed'); });
+}
 
 const SYNC = { ref: null, ready: false, busy: false, again: false, timer: 0, state: 'local', at: 0 };
 function stable(v){ return Array.isArray(v) ? '[' + v.map(stable).join(',') + ']' : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}' : JSON.stringify(v ?? null); }
