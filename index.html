@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Српски">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f4f6fb">
 
 <meta name="claude:search" content="Српски у џепу (Serbe en poche) : application de flashcards pour apprendre le serbe hors ligne : un parcours par paliers comme dans Duolingo, 47 thèmes illustrés avec des icônes 3D (maison, cuisine, plage, ville, animaux, mots les plus fréquents, santé, courses, restaurant, travail, fêtes), près de 100 verbes conjugués, 11 leçons express sur les règles de conjugaison, un test noté et des textes à lire du A1 au C1 en latin ou en cyrillique, et des phrases à composer. Répétition espacée à la manière d'Anki, latin et cyrillique.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -349,6 +349,77 @@ nav{border-top:0;background:linear-gradient(90deg,#c6363c 0 33.34%,#0c4076 0 66.
 .rp-w{font-weight:800;font-size:1.25rem} .rp-g{font-size:1.1rem;color:var(--red);font-weight:700}
 .hero h2{padding-right:76px;font-size:1.5rem}
 .hero::after{width:66px;height:44px}
+
+/* ── Habillage épuré ─────────────────────────────── */
+:root{--bg:#f4f6fb;--surface:#ffffff;--line:#e6e9f2;--chip:#eef1f8;--shadow:0 1px 2px rgba(16,32,70,.05),0 6px 20px rgba(16,32,70,.07);--ease:cubic-bezier(.22,.9,.24,1)}
+:root[data-theme="dark"]{--bg:#0a1120;--surface:#131d33;--line:#243252;--chip:#1c2945;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28)}
+body.focus{--bg:var(--surface);background:var(--surface)}
+.wrap{overflow-x:clip;gap:16px;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+body.focus .wrap{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+h1{font-size:1.28rem;letter-spacing:-.02em} h1::before{width:32px;height:22px}
+.card,.theme,.menus,.stats,.mini{border:0;background:var(--surface);box-shadow:var(--shadow)}
+.card{border-radius:24px;padding:20px}
+body.focus .card{background:transparent;box-shadow:none;border-radius:0;padding:4px 0}
+.themes{gap:12px}
+.theme{border-radius:22px;padding:16px 10px}
+.theme .track{height:5px}
+.theme:active,.menu:active,.node .ring:active{transform:scale(.97)}
+.theme,.menu,.btn,.tile,.grades button,.ring,.speak,.gear,.chip{transition:transform .16s var(--ease),background-color .2s,box-shadow .2s,color .2s}
+.menus{border-radius:22px}
+.menu{background:transparent;border-top:1px solid var(--line)}
+.stats{display:grid;gap:0;border-radius:22px;overflow:hidden}
+.stats div{border:0;border-radius:0;padding:14px 4px}
+.stats div+div{border-left:1px solid var(--line)}
+.btn,.btn.xpress{border-radius:18px;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 28%,transparent)}
+.btn:active,.btn.xpress:active{transform:scale(.975);box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 24%,transparent)}
+.btn.ghost,.btn.ghost:active{background:var(--chip);border:0;box-shadow:none;color:var(--blue)}
+.hero{border-bottom:0;border-radius:28px;padding:24px 20px 20px;box-shadow:0 12px 30px rgba(12,64,118,.28)}
+.hero .btn.xpress{box-shadow:0 6px 18px rgba(0,0,0,.2);margin-top:4px}
+.grades button{border:0;border-radius:18px;background:var(--chip)}
+.grades button[data-g="0"]{background:color-mix(in srgb,var(--bad) 12%,var(--surface))}
+.grades button[data-g="1"]{background:color-mix(in srgb,var(--warn) 14%,var(--surface))}
+.grades button[data-g="2"]{background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.grades button:active{transform:scale(.95)}
+.tile,.built .tile{border:0;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(16,32,70,.08)}
+.tile:active{transform:scale(.94)}
+input[type=text],textarea,select,input[type=number]{border:2px solid transparent;background:var(--chip);transition:border-color .2s,background-color .2s}
+input[type=text]:focus,textarea:focus,select:focus,input[type=number]:focus{border-color:var(--blue);outline:0;background:var(--surface)}
+.ring{box-shadow:0 8px 20px rgba(16,32,70,.1)}
+.node.done .ring span,.node.cur .ring span{box-shadow:none}
+.go{border:0;background:color-mix(in srgb,var(--red) 10%,var(--surface));border-radius:99px}
+.temps{border:0;border-radius:20px;background:color-mix(in srgb,var(--t) 7%,var(--surface))}
+.six div{border:0;background:var(--surface);border-radius:14px;box-shadow:0 1px 3px rgba(16,32,70,.08)}
+.seg{border-radius:16px;padding:4px} .seg button{border-radius:12px;transition:background-color .2s,color .2s}
+.track{background:var(--chip);height:10px} .lbar .track{height:12px} .skill .track{height:10px}
+.track i{box-shadow:none;border-radius:99px;transition:width .5s var(--ease)}
+.speak{box-shadow:0 6px 16px color-mix(in srgb,var(--blue) 32%,transparent)}
+.speak:active{transform:scale(.93)}
+.rpara{border-top-width:1px}
+.thgroup::before,.section::before,.ctitle::before,.pathhead h2::before{width:5px;height:20px;border-radius:99px;background:var(--stripes);box-shadow:0 0 0 1px rgba(20,33,61,.18)}
+
+/* Barre du bas flottante, avec une pastille qui glisse d'un onglet à l'autre */
+nav{left:max(10px,calc(50% - 17rem));right:max(10px,calc(50% - 17rem));bottom:calc(8px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px;border:0;border-radius:26px;background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:0 2px 6px rgba(16,32,70,.08),0 12px 32px rgba(16,32,70,.18)}
+nav::before{content:"";position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 6);border-radius:20px;background:color-mix(in srgb,var(--blue) 13%,transparent);opacity:0;transition:transform .42s cubic-bezier(.34,1.35,.5,1),opacity .2s}
+nav:has([aria-selected="true"])::before{opacity:1}
+nav:has(button:nth-child(2)[aria-selected="true"])::before{transform:translateX(100%)}
+nav:has(button:nth-child(3)[aria-selected="true"])::before{transform:translateX(200%)}
+nav:has(button:nth-child(4)[aria-selected="true"])::before{transform:translateX(300%)}
+nav:has(button:nth-child(5)[aria-selected="true"])::before{transform:translateX(400%)}
+nav:has(button:nth-child(6)[aria-selected="true"])::before{transform:translateX(500%)}
+nav button,nav button[aria-selected="true"]{position:relative;border:0;background:transparent;min-height:52px;font-size:.66rem;font-weight:700;gap:3px;transition:color .25s}
+nav button svg{width:25px;height:25px;stroke-width:1.8;transition:transform .35s cubic-bezier(.34,1.6,.5,1)}
+nav button svg .f{fill:currentColor;fill-opacity:0;transition:fill-opacity .3s}
+nav button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.12)}
+nav button[aria-selected="true"] svg .f{fill-opacity:.24}
+nav button:active svg{transform:scale(.88)}
+#toast,#rd-pop{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+@media (prefers-reduced-motion:no-preference){
+  .answer{animation:rise .3s var(--ease)}
+  #rd-pop:not([hidden]),#toast:not([hidden]){animation:rise .28s var(--ease)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
 </style>
 
 <div class="wrap">
@@ -358,12 +429,12 @@ nav{border-top:0;background:linear-gradient(90deg,#c6363c 0 33.34%,#0c4076 0 66.
     <div class="counts" id="counts"></div>
   </header>
   <nav role="tablist">
-    <button role="tab" data-view="words" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
-    <button role="tab" data-view="themes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Thèmes</button>
-    <button role="tab" data-view="verbs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4zM14 6l4 4"/></svg>Verbes</button>
-    <button role="tab" data-view="sentences" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/></svg>Phrases</button>
-    <button role="tab" data-view="read" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Lire</button>
-    <button role="tab" data-view="method" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Règles</button>
+    <button role="tab" data-view="words" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M4 10.2 12 3.8l8 6.4V19a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 19z"/><path d="M9.6 20.6v-4.4a2.4 2.4 0 0 1 4.8 0v4.4"/></svg>Accueil</button>
+    <button role="tab" data-view="themes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="f" x="3.4" y="3.4" width="7.4" height="7.4" rx="2.4"/><circle class="f" cx="17" cy="7.1" r="3.8"/><rect class="f" x="3.4" y="13.2" width="7.4" height="7.4" rx="2.4"/><rect class="f" x="13.2" y="13.2" width="7.4" height="7.4" rx="2.4"/></svg>Thèmes</button>
+    <button role="tab" data-view="verbs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M13.2 3 5.6 13.1a.6.6 0 0 0 .5 1h4.7L10.2 21l8-10.4a.6.6 0 0 0-.5-1h-4.9z"/></svg>Verbes</button>
+    <button role="tab" data-view="sentences" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5 4.4h9.6A2.4 2.4 0 0 1 17 6.8v4.6a2.4 2.4 0 0 1-2.4 2.4H9.4L5.6 17v-3.2H5a2.4 2.4 0 0 1-2.4-2.4V6.8A2.4 2.4 0 0 1 5 4.4z"/><path d="M20 9.4a2.3 2.3 0 0 1 1.4 2.1v4a2.3 2.3 0 0 1-2.3 2.3h-.7v2.8L15 17.8h-3.4"/></svg>Phrases</button>
+    <button role="tab" data-view="read" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 6.6C10 5 7.1 4.4 3.4 5v13.4c3.7-.6 6.6 0 8.6 1.6 2-1.6 4.9-2.2 8.6-1.6V5C16.9 4.4 14 5 12 6.6z"/><path d="M12 6.8V19.6"/></svg>Lire</button>
+    <button role="tab" data-view="method" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 3.2a6.2 6.2 0 0 0-3.6 11.2c.7.5 1.1 1.2 1.1 2v.4h5v-.4c0-.8.4-1.5 1.1-2A6.2 6.2 0 0 0 12 3.2z"/><path d="M10 20.4h4"/></svg>Règles</button>
   </nav>
 
   <section id="v-review"></section>
@@ -1419,7 +1490,7 @@ function gradesHtml(it){
 let mode = 'words', queue = [], cur = null, revealed = false, typed = '', typedForms = [], tiles = [], built = [];
 const extra = { words: 0, verbs: 0, sentences: 0 };
 function buildQueue(){ queue = [...dueKeys(mode), ...newKeys(mode, newLeft(mode) + extra[mode])]; }
-function next(){ const rv = $('#v-review'); rv.classList.remove('enter'); void rv.offsetWidth; rv.classList.add('enter'); cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); if (cur && modeOf(cur) === 'gram') setupGram(); renderReview(); }
+function next(){ cur = queue[0] || null; revealed = false; typed = ''; typedForms = []; if (cur && modeOf(cur) === 'sentences') setupTiles(); if (cur && modeOf(cur) === 'gram') setupGram(); renderReview(); if (document.body.classList.contains('focus')) slideIn([...$('#v-review').querySelectorAll(':scope>.card')], 24, 0); }
 function answer(g){ if (express && g === 0) express.missed.add(cur); grade(cur, g); queue.shift(); if (g === 0) queue.splice(Math.min(3, queue.length), 0, cur); next(); }
 
 /* Levels (paliers): one per word category, unlocked when every word of the previous one is known in every active direction. */
@@ -3315,7 +3386,7 @@ function cjQuestions(kinds, verbs, n){
   }
   return out;
 }
-const cjSix = (stem, ends, t) => `<div class="six">${CJ_PRON.map((p, k) => `<div><small>${p.replace(' / ona', '')}</small><b>${stem[k] ?? stem}<em>${ends[k]}</em></b></div>`).join('')}</div>`;
+const cjSix = (stem, ends, t) => `<div class="six">${CJ_PRON.map((p, k) => `<div><small>${p.replace(' / ona', '')}</small><b>${Array.isArray(stem) ? stem[k] : stem}<em>${ends[k]}</em></b></div>`).join('')}</div>`;
 const cjEx = (sr, fr) => `<div class="ex"><b>${esc(sr)}</b><span>${esc(toCyr(sr))}</span><small>${esc(fr)}</small></div>`;
 const isV = (...a) => v => a.includes(v.inf);
 const CJ_LESSONS = [
@@ -3609,6 +3680,41 @@ $('#b-sync').addEventListener('click', () => { if (SYNC.ready) push(); else setS
     }
   }, () => { clearTimeout(slow); SYNC.ref = null; setSync('err'); });
 })();
+
+/* Transitions : on compare l'écran avant et après chaque toucher, et le nouveau arrive du bon côté. */
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function slideIn(els, dx, dy, step = 0){
+  if (calm.matches) return;
+  els.forEach((el, i) => el.animate && el.animate([{ opacity: 0, transform: `translate(${dx}px,${dy}px)` }, { opacity: 1, transform: 'none' }], { duration: 340, delay: Math.min(i, 9) * step, easing: 'cubic-bezier(.22,.9,.24,1)', fill: 'backwards' }));
+}
+const TABS = ['words', 'themes', 'verbs', 'sentences', 'read', 'method', 'stats', 'settings'];
+function screenNow(){
+  const page = document.body.dataset.page || 'words'; let k = page, d = 0;
+  if (express){ k += '|x'; d = 2; }
+  else if (compose){ k += '|c' + compose.step; d = compose.step === 'home' ? 1 : 2; }
+  else if (page === 'verbs' && CJ){ k += '|cj' + CJ.step + (CJ.lesson ?? ''); d = { menu: 1, learn: 2, q: 3, end: 3 }[CJ.step]; }
+  else if (page === 'themes' && theme){ k += '|t' + theme.id + session; d = session ? 2 : 1; }
+  else if (page === 'words' && lesson){ k += '|l' + lesson; d = 1; }
+  else if (page === 'read' && RD){ k += '|r' + RD; d = 1; }
+  if (!$('#v-list').hidden){ k += '|list'; d = 1; }
+  return { k, page, d };
+}
+function screenIn(dx, dy){
+  const sec = document.querySelector('section[id^="v-"]:not([hidden])'); if (!sec) return;
+  const els = [...sec.children].flatMap(c => c.matches('.themes, #v-method .card') && c.children.length ? [...c.children] : [c]).filter(c => !c.hidden);
+  slideIn(els, dx, dy, 32);
+}
+let before = null;
+addEventListener('click', () => { before = screenNow(); }, true);
+addEventListener('click', e => {
+  const tr = e.target.closest && e.target.closest('[data-tr]');
+  if (tr) slideIn([...document.querySelectorAll('#v-read .rpara')].slice(+tr.dataset.tr, +tr.dataset.tr + 1).map(x => x.querySelector('.rfr')).filter(Boolean), 0, 8);
+  if (!before) return;
+  const now = screenNow(); if (now.k === before.k) return;
+  const way = now.page !== before.page ? TABS.indexOf(now.page) - TABS.indexOf(before.page) : now.d - before.d;
+  screenIn(Math.sign(way) * 32, way ? 0 : 14);
+});
+requestAnimationFrame(() => screenIn(0, 16));
 
 applyTheme();
 const spot = readSpot();
