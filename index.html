@@ -501,7 +501,7 @@ nav button:active svg{transform:scale(.88)}
 
       <h2>Ce qui marche vraiment</h2>
       <h3>Un peu chaque jour, au bon moment</h3>
-      <p>La répétition espacée est la technique de mémorisation la mieux étayée par la recherche : on revoit une carte juste avant de l'oublier, et les intervalles s'allongent (1 jour, 3 jours, 1 semaine, 1 mois…). Dix à quinze minutes par jour dans le métro valent mieux que deux heures le dimanche.</p>
+      <p>La répétition espacée est la technique de mémorisation la mieux étayée par la recherche : on revoit une carte juste avant de l'oublier, et les intervalles s'allongent (1 jour, 3 jours, 1 semaine, 1 mois…). Un mot réussi après un mois sans le voir, ou marqué « Facile » après deux semaines, devient <b>acquis</b> : il ne revient plus jamais. Dix à quinze minutes par jour dans le métro valent mieux que deux heures le dimanche.</p>
       <h3>Chercher la réponse avant de la voir</h3>
       <p>Se forcer à retrouver la réponse (le « rappel actif ») ancre bien mieux que relire une liste. Même si tu te trompes, l'effort compte. Tu peux taper ta réponse ou juste la dire dans ta tête.</p>
       <h3>Les mots les plus fréquents d'abord</h3>
@@ -509,7 +509,7 @@ nav button:active svg{transform:scale(.88)}
       <h3>Des phrases entières plutôt que des tableaux</h3>
       <p>Le serbe a sept cas : les terminaisons changent selon la fonction du mot. Des phrases modèles (<i>Idem kod bake</i>, <i>Živim u Francuskoj</i>) te donnent les bonnes formes sans réciter de tableaux. Chaque phrase de l'onglet Phrases explique la règle qu'elle illustre.</p>
       <h3>Les deux sens</h3>
-      <p>Serbe → français, c'est reconnaître ; français → serbe, c'est ce qui te fait parler. Chaque mot arrive d'abord dans le sens facile, puis le lendemain dans l'autre sens.</p>
+      <p>Serbe → français, c'est reconnaître ; français → serbe, c'est ce qui te fait parler. Chaque mot arrive d'abord dans le sens facile, puis dans l'autre sens une fois réussi deux fois. Les deux sens (et le même mot dans un thème) sont liés : réussir l'un repousse l'autre.</p>
 
       <h2>Grammaire minimum</h2>
       <h3>Conjuguer au présent</h3>
@@ -1407,13 +1407,14 @@ function load(){
 }
 function unpackItems(o){
   const r = {};
-  for (const [k, v] of Object.entries(o || {})) if (v) r[k] = capIvl(Array.isArray(v) ? { ivl: v[0], ease: v[1], due: v[2], reps: v[3], lapses: v[4], first: v[5] } : { ...v });
+  for (const [k, v] of Object.entries(o || {})) if (v) r[k] = capIvl(Array.isArray(v) ? { ivl: v[0], ease: v[1], due: v[2], reps: v[3], lapses: v[4], first: v[5], ...(v[6] ? { done: 1 } : {}) } : { ...v });
   return r;
 }
-/* Plafond : un intervalle ne dépasse jamais 3,5 fois l'ancienneté du mot (4 jours au minimum) ni 6 mois.
-   Ça corrige aussi les dates gonflées par les tours d'entraînement des anciennes versions. */
-function ivlCap(it, t){ return Math.min(180, Math.max(4, Math.ceil(3.5 * (t - (it.first ?? t))))); }
+/* Plafond : un an. (L'ancien plafond lié à l'ancienneté du mot raccourcissait les intervalles et faisait revenir les mots trop tôt.) */
+const IVL_MAX = 365, DONE_DAYS = 36500;
+function ivlCap(){ return IVL_MAX; }
 function capIvl(it){
+  if (it.done) return it;
   const t = today(), m = ivlCap(it, t);
   if (it.ivl > m) it.ivl = m;
   if (it.due - t > m) it.due = t + m;
@@ -1421,7 +1422,7 @@ function capIvl(it){
 }
 function packState(){
   const items = {};
-  for (const [k, it] of Object.entries(S.items)) items[k] = [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first];
+  for (const [k, it] of Object.entries(S.items)) items[k] = it.done ? [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first, 1] : [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first];
   return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, conj: S.conj || null, read: S.read || {}, act: S.act || {}, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
 }
 let localOk = true;
@@ -1463,7 +1464,7 @@ function newKeys(m, limit){
     for (const dir of d){
       const k = c.sr + '::' + dir;
       if (S.items[k]) continue;
-      if (dir === 'fs' && d.length === 2){ const sib = S.items[c.sr + '::sf']; if (!sib || sib.first >= t) continue; }
+      if (dir === 'fs' && d.length === 2){ const sib = S.items[c.sr + '::sf']; if (!sib || sib.first >= t || (!sib.done && sib.reps < 2)) continue; }
       out.push(k); if (out.length >= limit) return out;
     }
   }
@@ -1478,17 +1479,73 @@ function nextIvl(it, g){
   if (g === 2) return ivl === 0 ? 1 : ivl === 1 ? 3 : Math.max(ivl + 1, Math.round(ivl * ease));
   return ivl === 0 ? 4 : Math.max(ivl + 2, Math.round(ivl * ease * 1.3));
 }
+/* Acquis : un mot réussi après au moins un mois sans le voir, ou marqué « Facile » après au moins deux semaines,
+   ne revient plus jamais de lui-même. Un « Raté » (par exemple en entraînement) le remet dans les révisions. */
+function retires(it, g){ return !!it && it.reps > 0 && ((g >= 2 && it.ivl >= 30) || (g === 3 && it.ivl >= 14)); }
+/* Étalement : on décale un peu la date (±10 %) vers le jour le moins chargé, pour éviter les journées à 200 cartes. */
+function spread(ivl, t){
+  if (ivl < 3) return ivl;
+  const d = Math.max(1, Math.round(ivl * .1)), load = {};
+  for (const it of Object.values(S.items)) if (!it.done && it.due > t) load[it.due] = (load[it.due] || 0) + 1;
+  let best = ivl, bl = Infinity;
+  for (let o = 0; o <= d; o++) for (const x of o ? [ivl - o, ivl + o] : [ivl]){
+    if (x < 1 || x > IVL_MAX) continue;
+    const l = load[t + x] || 0; if (l < bl){ bl = l; best = x; }
+  }
+  return best;
+}
+/* Jumeaux : le même mot serbe peut exister dans la liste de mots (serbe → français et français → serbe) et dans un thème.
+   Même sens = même carte (on recopie la date) ; l'autre sens ne revient pas avant la moitié de l'intervalle. */
+let TWINS = null;
+function twinKey(k){
+  const m = modeOf(k);
+  if (m === 'words'){ const [sr, d] = k.split('::'); return [plain(sr), d]; }
+  if (m === 'themes'){ const w = TH_BY[k.split('::')[0]]; return w ? [plain(w.sr), 'fs'] : null; }
+  return null;
+}
+function twinsOf(k){
+  if (!TWINS){
+    TWINS = {};
+    const add = key => { const tk = twinKey(key); if (tk) (TWINS[tk[0]] = TWINS[tk[0]] || []).push(key); };
+    for (const c of CARDS) for (const d of ['sf', 'fs']) add(c.sr + '::' + d);
+    for (const id of Object.keys(TH_BY)) add(id + '::fs');
+  }
+  const tk = twinKey(k); if (!tk) return [];
+  return (TWINS[tk[0]] || []).filter(x => x !== k).map(x => [x, twinKey(x)[1] === tk[1]]);
+}
+function syncTwins(k, t){
+  const it = S.items[k]; if (!it || !it.ivl) return;
+  for (const [x, same] of twinsOf(k)){
+    const o = S.items[x]; if (!o || o.done) continue;
+    if (same){ if (it.done || it.due > o.due){ o.ivl = it.ivl; o.ease = it.ease; o.due = it.due; if (it.done) o.done = 1; } }
+    else if (!it.done){ const d = t + Math.max(1, Math.round(it.ivl / 2)); if (o.due < d && o.ivl > 0) o.due = d; }
+  }
+}
+/* Une fois au chargement : les doublons déjà en mémoire prennent la meilleure des deux dates. */
+function dedupeTwins(){
+  const t = today();
+  for (const [k, it] of Object.entries(S.items)) if (modeOf(k) === 'themes' || modeOf(k) === 'words'){
+    for (const [x, same] of twinsOf(k)){ const o = S.items[x]; if (same && o && !o.done && (it.done || (it.ivl > o.ivl && it.due > o.due))){ o.ivl = it.ivl; o.ease = it.ease; o.due = it.due; if (it.done) o.done = 1; } }
+  }
+}
 function fmtIvl(n){ if (n === 0) return 'tout de suite'; if (n < 7) return n + ' j'; if (n < 30) return Math.round(n / 7) + ' sem'; if (n < 365) return Math.round(n / 30) + ' mois'; return (n / 365).toFixed(1).replace('.0', '') + ' an'; }
 function grade(k, g){
   const t = today(); let it = S.items[k];
   if (!it){ const m = modeOf(k); newLeft(m); S.newCounts[m] = (S.newCounts[m] || 0) + 1; it = S.items[k] = { ivl: 0, ease: 2.5, due: t, reps: 0, lapses: 0, first: t }; }
   logReview(t, g > 0);
   if (g > 0 && it.due > t){ save(); return; } /* entraînement : la date ne bouge pas */
-  const ivl = Math.min(nextIvl(it, g), ivlCap(it, t));
+  if (g === 0 && it.done){ delete it.done; it.ivl = Math.min(it.ivl, 14); }
+  if (g > 0 && retires(it, g)){
+    it.done = 1; it.ivl = Math.min(IVL_MAX, nextIvl(it, g)); it.due = t + DONE_DAYS; it.reps++;
+    if (g === 3) it.ease = Math.min(3.2, it.ease + 0.15);
+    syncTwins(k, t); save(); return;
+  }
+  const ivl = spread(Math.min(nextIvl(it, g), IVL_MAX), t);
   if (g === 0){ it.lapses += it.reps > 0 ? 1 : 0; it.ease = Math.max(1.3, it.ease - 0.2); }
   if (g === 1) it.ease = Math.max(1.3, it.ease - 0.15);
   if (g === 3) it.ease = Math.min(3.2, it.ease + 0.15);
   it.ivl = ivl; it.due = t + ivl; it.reps++;
+  if (g > 0) syncTwins(k, t);
   save();
 }
 
@@ -1547,7 +1604,7 @@ function speakBtn(){ return `<button class="speak" id="b-speak" aria-label="Éco
 function practice(it){ return !!it && it.due > today(); }
 function gradesHtml(it){
   const pr = practice(it);
-  return `${pr ? '<p class="note" style="margin:0">Entraînement : ce mot n’était pas à revoir aujourd’hui, sa date ne bouge pas (sauf si tu le rates).</p>' : ''}<div class="grades">${['Raté', 'Difficile', 'Bien', 'Facile'].map((n, g) => `<button data-g="${g}">${n}<small>${pr && g ? 'date inchangée' : fmtIvl(Math.min(nextIvl(it, g), it ? ivlCap(it, today()) : 4))}</small></button>`).join('')}</div>`;
+  return `${pr ? `<p class="note" style="margin:0">${it.done ? 'Ce mot est acquis : il ne revient plus, sauf si tu le rates ici.' : 'Entraînement : ce mot n’était pas à revoir aujourd’hui, sa date ne bouge pas (sauf si tu le rates).'}</p>` : ''}<div class="grades">${['Raté', 'Difficile', 'Bien', 'Facile'].map((n, g) => `<button data-g="${g}">${n}<small>${pr && g ? (it.done ? 'déjà acquis' : 'date inchangée') : g && retires(it, g) ? 'acquis ✓' : fmtIvl(Math.min(nextIvl(it, g), IVL_MAX))}</small></button>`).join('')}</div>`;
 }
 
 /* Session state */
@@ -3008,6 +3065,7 @@ function reveal(){
 /* Thèmes : une fiche illustrée par thème, puis des cartes à retourner (même répétition espacée que le reste). */
 const TH_BY = {};
 for (const th of THEMES) for (const [sr, fr, g, i] of th.w) TH_BY['t:' + th.id + ':' + sr] = { sr, fr, g, i, th };
+try { dedupeTwins(); } catch (e) {}
 let theme = null, session = false;
 function genre(g){ return g.split(', ').map(x => ({ m: 'masculin', 'ž': 'féminin', s: 'neutre', 'pl.': 'pluriel', 'adj.': 'adjectif', 'adv.': 'adverbe', mot: 'petit mot' })[x] || x).join(', '); }
 function img(i, cls){ if (!i || !ICONS[i]) return ''; return `<img class="ico${cls ? ' ' + cls : ''}" src="data:image/webp;base64,${ICONS[i]}" alt="">`; }
@@ -3091,7 +3149,7 @@ function expressQueue(only){
   }
   if (!q.length){
     training = true;
-    q = shuffle(Object.keys(S.items).filter(k => active(k) && (!only || modeOf(k) === only)).sort((a, b) => (S.items[a].ivl - S.items[b].ivl) || (S.items[b].lapses - S.items[a].lapses)).slice(0, SERIE));
+    q = shuffle(Object.keys(S.items).filter(k => active(k) && !S.items[k].done && (!only || modeOf(k) === only)).sort((a, b) => (S.items[a].ivl - S.items[b].ivl) || (S.items[b].lapses - S.items[a].lapses)).slice(0, SERIE));
     if (!q.length) q = newKeys(only || 'words', SERIE);
   }
   return { q, training };
@@ -3211,7 +3269,8 @@ function openList(){ $('#v-review').hidden = true; $('#v-list').hidden = false; 
 function statusPill(keys){
   const t = today(), its = keys.map(k => S.items[k]).filter(Boolean);
   if (!its.length) return 'Nouveau';
-  const due = Math.min(...its.map(i => i.due));
+  if (its.every(i => i.done)) return 'Acquis';
+  const due = Math.min(...its.filter(i => !i.done).map(i => i.due));
   return due <= t ? 'À revoir' : 'Dans ' + fmtIvl(due - t);
 }
 function renderList(){
