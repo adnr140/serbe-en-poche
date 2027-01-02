@@ -1,4 +1,4 @@
-const CACHE = 'serbe-03d2c64a60';
+const CACHE = 'serbe-1f110e94b1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'asr-worker.js'];
 /* Caches gardés d'une version à l'autre : les sons et la bibliothèque de reconnaissance. */
 const VOIX = 'voix-v1', LIB = 'asrlib-4.4.0';
