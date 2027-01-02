@@ -501,7 +501,7 @@ nav button:active svg{transform:scale(.88)}
 
       <h2>Ce qui marche vraiment</h2>
       <h3>Un peu chaque jour, au bon moment</h3>
-      <p>La répétition espacée est la technique de mémorisation la mieux étayée par la recherche : on revoit une carte juste avant de l'oublier, et les intervalles s'allongent (1 jour, 3 jours, 1 semaine, 1 mois…). Un mot réussi après un mois sans le voir, ou marqué « Facile » après deux semaines, devient <b>acquis</b> : il ne revient plus jamais. Dix à quinze minutes par jour dans le métro valent mieux que deux heures le dimanche.</p>
+      <p>La répétition espacée est la technique de mémorisation la mieux étayée par la recherche : on revoit une carte juste avant de l'oublier, et les intervalles s'allongent (1 jour, 3 jours, 1 semaine, 1 mois…). Un mot réussi après un mois sans le voir, ou marqué « Facile » après deux semaines, devient <b>acquis</b> : il ne revient plus jamais. Pour que ça reste tenable, la journée est limitée à 60 révisions : s'il y en a plus, les moins urgentes sont décalées de quelques jours et les nouveaux mots attendent le lendemain. Dix à quinze minutes par jour dans le métro valent mieux que deux heures le dimanche.</p>
       <h3>Chercher la réponse avant de la voir</h3>
       <p>Se forcer à retrouver la réponse (le « rappel actif ») ancre bien mieux que relire une liste. Même si tu te trompes, l'effort compte. Tu peux taper ta réponse ou juste la dire dans ta tête.</p>
       <h3>Les mots les plus fréquents d'abord</h3>
@@ -1391,6 +1391,7 @@ function toCyr(s){
 /* Storage. Keys: words = "serbe::sf|fs", verbs = "v:infinitif", sentences = "s:phrase serbe". */
 const KEY = 'serbe-en-poche-v1';
 const DEFAULTS = { log: {}, savedAt: 0, resetAt: 0, items: {}, unlocked: {}, testWords: [], sorted: {}, lastTest: null, conj: null, read: {}, act: {}, newDay: -1, newCounts: { words: 0, verbs: 0, sentences: 0 }, settings: { dir: 'both', script: 'latin', newPerDay: 15, newVerbs: 2, newSents: 5, theme: '' } };
+const IVL_MAX = 365, DONE_DAYS = 36500; /* avant load() : capIvl s'en sert au chargement */
 let S = load();
 function load(){
   const d = JSON.parse(JSON.stringify(DEFAULTS));
@@ -1400,7 +1401,7 @@ function load(){
       const p = JSON.parse(raw);
       const counts = { ...d.newCounts, ...(p.newCounts || {}) };
       if (typeof p.newCount === 'number' && !p.newCounts) counts.words = p.newCount; /* v1 format */
-      return { act: p.act || {}, log: p.log || {}, savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, conj: p.conj || null, read: p.read || {}, newDay: p.newDay ?? -1, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
+      return { act: p.act || {}, log: p.log || {}, savedAt: p.savedAt || 0, resetAt: p.resetAt || 0, items: unpackItems(p.items), unlocked: p.unlocked || {}, testWords: p.testWords || [], sorted: p.sorted || {}, lastTest: p.lastTest || null, conj: p.conj || null, read: p.read || {}, newDay: p.newDay ?? -1, lvl: p.lvl || null, newCounts: counts, settings: { ...d.settings, ...(p.settings || {}) } };
     }
   } catch (e) {}
   return d;
@@ -1411,7 +1412,6 @@ function unpackItems(o){
   return r;
 }
 /* Plafond : un an. (L'ancien plafond lié à l'ancienneté du mot raccourcissait les intervalles et faisait revenir les mots trop tôt.) */
-const IVL_MAX = 365, DONE_DAYS = 36500;
 function ivlCap(){ return IVL_MAX; }
 function capIvl(it){
   if (it.done) return it;
@@ -1423,7 +1423,7 @@ function capIvl(it){
 function packState(){
   const items = {};
   for (const [k, it] of Object.entries(S.items)) items[k] = it.done ? [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first, 1] : [it.ivl, it.ease, it.due, it.reps, it.lapses, it.first];
-  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, conj: S.conj || null, read: S.read || {}, act: S.act || {}, newDay: S.newDay, newCounts: S.newCounts, settings: S.settings };
+  return { app: 'serbe-en-poche', v: 4, savedAt: S.savedAt || 0, resetAt: S.resetAt || 0, items, unlocked: S.unlocked, testWords: S.testWords, sorted: S.sorted, log: S.log, lastTest: S.lastTest, conj: S.conj || null, read: S.read || {}, act: S.act || {}, newDay: S.newDay, lvl: S.lvl || null, newCounts: S.newCounts, settings: S.settings };
 }
 let localOk = true;
 function writeLocal(){ try { localStorage.setItem(KEY, JSON.stringify(S)); localOk = true; } catch (e) { localOk = false; } }
@@ -1441,7 +1441,30 @@ function active(k){
   const [sr, dir] = k.split('::'); return !!BY_SR[sr] && dirs().includes(dir);
 }
 function limitFor(m){ return m === 'words' ? S.settings.newPerDay : m === 'verbs' ? S.settings.newVerbs : S.settings.newSents; }
-function newLeft(m){ if (S.newDay !== today()){ S.newDay = today(); S.newCounts = { words: 0, verbs: 0, sentences: 0 }; } return Math.max(0, limitFor(m) - (S.newCounts[m] || 0)); }
+function newLeft(m){ if (S.newDay !== today()){ S.newDay = today(); S.newCounts = { words: 0, verbs: 0, sentences: 0 }; } if (S.lvl && S.lvl.day === today() && S.lvl.moved) return 0; return Math.max(0, limitFor(m) - (S.newCounts[m] || 0)); }
+/* Lissage : au plus DAILY_MAX révisions par jour. Une fois par jour, on garde les cartes les plus urgentes
+   (les plus en retard par rapport à leur intervalle, puis les plus fragiles) et on décale les autres
+   de quelques jours vers les jours les moins chargés. Tant qu'il y a du retard, pas de nouvelles cartes. */
+const DAILY_MAX = 60;
+function levelDue(){
+  const t = today();
+  if (S.lvl && S.lvl.day === t) return;
+  const due = Object.entries(S.items).filter(([k, it]) => !it.done && it.due <= t && active(k));
+  let moved = 0;
+  if (due.length > DAILY_MAX){
+    const urg = it => (t - (it.due - it.ivl)) / Math.max(1, it.ivl);
+    due.sort((a, b) => (a[1].ivl === 0) - (b[1].ivl === 0) || urg(a[1]) - urg(b[1]) || b[1].ivl - a[1].ivl); /* le moins urgent d'abord */
+    const load = {};
+    for (const it of Object.values(S.items)) if (!it.done && it.due > t) load[it.due] = (load[it.due] || 0) + 1;
+    for (const [, it] of due.slice(0, due.length - DAILY_MAX)){
+      if (it.ivl === 0) continue;
+      let d = t + 1; while ((load[d] || 0) >= DAILY_MAX) d++;
+      load[d] = (load[d] || 0) + 1; it.due = d; moved++;
+    }
+  }
+  S.lvl = { day: t, moved };
+  if (moved) save();
+}
 function dueKeys(m){
   const t = today();
   return Object.entries(S.items).filter(([k, it]) => modeOf(k) === m && it.due <= t && active(k)).sort((a, b) => a[1].due - b[1].due).map(([k]) => k);
@@ -1604,7 +1627,8 @@ function speakBtn(){ return `<button class="speak" id="b-speak" aria-label="Éco
 function practice(it){ return !!it && it.due > today(); }
 function gradesHtml(it){
   const pr = practice(it);
-  return `${pr ? `<p class="note" style="margin:0">${it.done ? 'Ce mot est acquis : il ne revient plus, sauf si tu le rates ici.' : 'Entraînement : ce mot n’était pas à revoir aujourd’hui, sa date ne bouge pas (sauf si tu le rates).'}</p>` : ''}<div class="grades">${['Raté', 'Difficile', 'Bien', 'Facile'].map((n, g) => `<button data-g="${g}">${n}<small>${pr && g ? (it.done ? 'déjà acquis' : 'date inchangée') : g && retires(it, g) ? 'acquis ✓' : fmtIvl(Math.min(nextIvl(it, g), IVL_MAX))}</small></button>`).join('')}</div>`;
+  const due = it && !pr && it.reps > 0 && it.ivl > 0;
+  return `${due ? `<p class="note" style="margin:0">Bien à revoir aujourd’hui (dernier intervalle : ${fmtIvl(it.ivl)}). Les durées sous les boutons, c’est pour la prochaine fois.</p>` : ''}${pr ? `<p class="note" style="margin:0">${it.done ? 'Ce mot est acquis : il ne revient plus, sauf si tu le rates ici.' : 'Entraînement : ce mot n’était pas à revoir aujourd’hui, sa date ne bouge pas (sauf si tu le rates).'}</p>` : ''}<div class="grades">${['Raté', 'Difficile', 'Bien', 'Facile'].map((n, g) => `<button data-g="${g}">${n}<small>${pr && g ? (it.done ? 'déjà acquis' : 'date inchangée') : g && retires(it, g) ? 'acquis ✓' : fmtIvl(Math.min(nextIvl(it, g), IVL_MAX))}</small></button>`).join('')}</div>`;
 }
 
 /* Session state */
@@ -3065,7 +3089,7 @@ function reveal(){
 /* Thèmes : une fiche illustrée par thème, puis des cartes à retourner (même répétition espacée que le reste). */
 const TH_BY = {};
 for (const th of THEMES) for (const [sr, fr, g, i] of th.w) TH_BY['t:' + th.id + ':' + sr] = { sr, fr, g, i, th };
-try { dedupeTwins(); } catch (e) {}
+try { dedupeTwins(); levelDue(); } catch (e) {}
 let theme = null, session = false;
 function genre(g){ return g.split(', ').map(x => ({ m: 'masculin', 'ž': 'féminin', s: 'neutre', 'pl.': 'pluriel', 'adj.': 'adjectif', 'adv.': 'adverbe', mot: 'petit mot' })[x] || x).join(', '); }
 function img(i, cls){ if (!i || !ICONS[i]) return ''; return `<img class="ico${cls ? ' ' + cls : ''}" src="data:image/webp;base64,${ICONS[i]}" alt="">`; }
@@ -3155,6 +3179,7 @@ function expressQueue(only){
   return { q, training };
 }
 function startExpress(only){
+  try { levelDue(); } catch (e) {}
   only = typeof only === 'string' ? only : null;
   const { q, training } = expressQueue(only);
   compose = null; lesson = null; theme = null; session = false;
